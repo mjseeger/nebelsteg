@@ -2,6 +2,7 @@
 /* Notizen im Hauptmenü: Patchnotes, eigene Statistik und die Stärke der Champions aus Computerpartien */
 (function () {
 const PATCH = [
+  ['1.18', '23.12.2026', ['Neuer Turm: Sandstein und Bronze, Kristall in Teamfarbe, ohne Schlagschatten.']],
   ['1.17.1', '23.12.2026', ['Schlichtere Lebensleiste über den Türmen.']],
   ['1.17', '23.12.2026', ['Spielende: Balkendiagramm zum Schaden an Champions, mit Anteil in Prozent.']],
   ['1.16', '23.12.2026', ['Neue Türme aus Stein und Bronze, passend zum Boden, ohne Schlagschatten.', 'Champions heben sich mit hellem Rand und Bodenschatten ab.', 'Wärmeres Licht mit ziehenden Lichtflecken.', '2 gegen 2: Das Team-Ziel liegt jetzt bei 120 Minions.']],

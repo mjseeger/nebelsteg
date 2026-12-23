@@ -1,1 +1,1 @@
-Fig.add("tower0_1",{"alias": "tower0_0", "tex": "tower0_1", "J": [["root", [0.0, 0.0, 0.0], -1]]});
+Fig.add("tower0_1",{"alias": "tower0_0", "tex": "tower0_1", "J": [["root", [0, 0, 0], -1]]});
