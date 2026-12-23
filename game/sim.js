@@ -268,7 +268,7 @@ const RELR = 3.2, HOMEW = 10;   // Kreis der Heilkräuter, Wartezeit der Basishe
 const ULT_LVL = 5, MAXLVL = 14;
 const PASSIVE = 3.6, PLATE_END = 480;   // Gold pro Sekunde; bis Minute 8 hat der aeussere Turm Ruestungsplatten
 /* Siegregeln: k = Kills, t = Türme, c = Minions (jeweils pro Team, 0 = zählt nicht). Der Nexus zählt immer. */
-const RULES = { schnell: n => n > 2 ? { k: 5, t: 1, c: 150 } : { k: 1, t: 1, c: 100 }, nexus: () => ({ k: 0, t: 0, c: 0 }) };
+const RULES = { schnell: n => n > 2 ? { k: 5, t: 1, c: 150 } : { k: 1, t: 1, c: 60 }, nexus: () => ({ k: 0, t: 0, c: 0 }) };
 const xpNeed = l => 130 + 75 * l;
 
 function segD(px, pz, ax, az, bx, bz) { const dx = bx - ax, dz = bz - az, l = dx * dx + dz * dz; const t = l ? clamp(((px - ax) * dx + (pz - az) * dz) / l, 0, 1) : 0; return D(px - ax - dx * t, pz - az - dz * t); }
