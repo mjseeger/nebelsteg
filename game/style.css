@@ -116,15 +116,16 @@ span.sh,p.sh{display:block;margin-top:8px;font-size:14px;color:var(--soft)}.sh k
 .rankcard small{color:var(--soft);font-size:14px}
 .rankcard u{display:block;height:7px;border-radius:4px;background:#241320;overflow:hidden;text-decoration:none}.rankcard u i{display:block;height:100%;background:var(--rc)}
 .rk0{--rc:#aab4c6}.rk1{--rc:#4fd8d0}.rk2{--rc:#7fe06a}.rk3{--rc:#b57bff;box-shadow:0 0 12px -2px var(--rc)}.rk4{--rc:#ff8a3d;box-shadow:0 0 16px -1px var(--rc)}.rk5{--rc:#ffd34a;box-shadow:0 0 22px 1px var(--rc)}
-#s-rank{margin-left:auto}#s-rank .rankcard{padding:4px 14px 4px 6px}#s-rank .emb{width:68px;height:68px}#s-rank strong{font-size:30px}#s-rank b{font-size:17px}#s-rank u,#s-rank small{display:none}
+#s-rank .rankcard{padding:4px 14px 4px 6px}#s-rank .emb{width:68px;height:68px}#s-rank strong{font-size:30px}#s-rank b{font-size:17px}#s-rank u,#s-rank small{display:none}
 #s-seats .st{grid-template-columns:30px minmax(0,1fr) auto;gap:8px}
 #s-seats .st em.rk{display:grid;justify-items:center;font-style:normal;border:2px solid var(--rc);border-radius:8px;padding:1px 5px;line-height:1}
 #s-seats .st em.rk .emb{width:30px;height:30px}#s-seats .st em.rk strong{font-size:17px;font-weight:900}
 #top .rk .emb{width:30px;height:30px;vertical-align:middle;margin-right:5px}
 #e-tp{display:grid;justify-items:center;gap:6px}#e-tp:empty{display:none}#e-tp .gain{margin:0;font-size:24px;font-weight:900;color:var(--gold)}
-#select #s-rank{position:fixed;right:3vw;bottom:14px;margin:0}
-#s-rank .rankcard{padding:6px 18px 6px 8px}#s-rank .emb{width:84px;height:84px}#s-rank strong{font-size:38px}#s-rank b{font-size:19px}#s-rank u{display:block}#s-rank small{display:block}
+#s-rank .rankcard{padding:6px 18px 6px 8px}#s-rank .emb{width:84px;height:84px}#s-rank strong{font-size:38px}#s-rank b{font-size:19px}#s-rank u{display:block}#s-rank small{display:block}#s-rank .rankcard{width:100%}
 #s-seats{width:clamp(240px,22vw,320px)}
 #s-seats .st em.rk{display:flex;align-items:center;gap:4px}#s-seats .st em.rk .emb{width:34px;height:34px}#s-seats .st em.rk strong{font-size:24px}
 #s-seats .st{grid-template-columns:auto minmax(0,1fr) auto}
 #s-seats .st em.rk{padding:1px 4px}
+@media (max-height:860px){#s-rank .rankcard{padding:3px 12px 3px 6px;gap:10px}#s-rank .emb{width:46px;height:46px}#s-rank .rankcard div{display:flex;align-items:baseline;gap:10px}#s-rank strong{font-size:26px}#s-rank b{font-size:17px}#s-rank u,#s-rank small{display:none}}
+@media (max-width:1500px){#s-list{flex-wrap:wrap;gap:8px;max-width:calc(100vw - 6vw - 340px)}#s-list button{width:clamp(72px,6.2vw,96px)}}
