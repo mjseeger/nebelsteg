@@ -2,6 +2,7 @@
 /* Notizen im Hauptmenü: Patchnotes, eigene Statistik und die Stärke der Champions aus Computerpartien */
 (function () {
 const PATCH = [
+  ['1.14.1', '23.12.2026', ['Statistik getrennt nach Partien gegen echte Menschen und gegen den Computer.']],
   ['1.14', '23.12.2026', ['Neu: Notizen oben rechts im Hauptmenü mit Patchnotes und Statistiken.']],
   ['1.13.2', '23.12.2026', ['Behoben: Die Rang-Karte lag über „Partie starten“ und der Schwierigkeitswahl.']],
   ['1.13', '23.12.2026', ['Das Spiel aktualisiert sich beim Start selbst.', 'Team-Chat (Enter) und All-Chat (Umschalt+Enter).', 'Turniermodus Best of 5 ohne Champion-Wiederholung.', 'Turnierpunkte und sechs Ränge.', 'Neue Markierungskreise und Fähigkeits-Sounds.', 'Nyra: Schlaf endet nur durch Champion-Schaden, W geht auch auf Gegner.', 'Nox: Q größer und verlangsamt stärker.', 'Morr: kleiner Magieschild als Passive, E mit langer Abklingzeit.', 'Rasko: E verstärkt 10 Sekunden lang die Q.', 'Korro gestärkt.']],
@@ -10,20 +11,23 @@ const PATCH = [
 ];
 const $ = id => document.getElementById(id);
 const load = () => { try { return JSON.parse(localStorage.getItem('stats')) || {}; } catch (e) { return {}; } };
-/* Nach jeder Partie: was habe ich selbst gespielt, und wie schlugen sich alle Champions in meinen Partien */
-function record(picks, me, winner, U, tm) {
+/* Nach jeder Partie: was habe ich selbst gespielt, und wie schlugen sich alle Champions in meinen Partien.
+   human: mindestens ein echter Mensch war im gegnerischen Team */
+function record(picks, me, winner, U, tm, human) {
   const s = load(); s.me = s.me || {}; s.all = s.all || {};
   picks.forEach((c, i) => { const n = Sim.CH[c].n, won = tm(i) === winner ? 1 : 0, a = s.all[n] = s.all[n] || [0, 0]; a[0]++; a[1] += won;
-    if (i === me) { const m = s.me[n] = s.me[n] || [0, 0, 0, 0, 0]; m[0]++; m[1] += won; m[2] += U[i].k; m[3] += U[i].d; m[4] += U[i].as; } });
+    if (i === me) { const m = s.me[n] = s.me[n] || [0, 0, 0, 0, 0]; m[0]++; m[1] += won; m[2] += U[i].k; m[3] += U[i].d; m[4] += U[i].as;
+      const k = human ? 'vh' : 'vb', t = s[k] = s[k] || [0, 0]; t[0]++; t[1] += won; const v = s[k + 'c'] = s[k + 'c'] || {}, x = v[n] = v[n] || [0, 0]; x[0]++; x[1] += won; } });
   try { localStorage.setItem('stats', JSON.stringify(s)); } catch (e) { }
 }
+const wl = t => t && t[0] ? `${t[1]} S : ${t[0] - t[1]} N (${Math.round(t[1] / t[0] * 100)} %)` : '–';
 const pct = (w, g) => Math.round(w / g * 100) + ' %', idx = n => Sim.CH.findIndex(c => c.n === n);
 const table = (head, rows) => `<table class="nt"><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr>${rows.map(r => `<tr>${r.map(v => `<td>${v}</td>`).join('')}</tr>`).join('')}</table>`;
 function stats() {
   const s = load(), me = Object.entries(s.me || {}).sort((a, b) => b[1][0] - a[1][0]), all = Object.entries(s.all || {}).sort((a, b) => b[1][1] / b[1][0] - a[1][1] / a[1][0] || b[1][0] - a[1][0]);
   const T = window.TIERS;
-  let h = '<h3>Deine Partien</h3>';
-  h += me.length ? table(['Champion', 'Partien', 'Siege', 'Kills / Tode / Vorlagen'], me.map(([n, m]) => [n, m[0], pct(m[1], m[0]), [m[2], m[3], m[4]].map(v => (v / m[0]).toFixed(1).replace('.', ',')).join(' / ')])) : '<p>Noch keine Partie beendet. Nach deiner ersten steht sie hier.</p>';
+  let h = '<h3>Siege und Niederlagen</h3>' + table(['Gegner', 'Bilanz'], [['Echte Menschen', wl(s.vh)], ['Computer', wl(s.vb)]]) + '<h3>Deine Champions</h3>';
+  h += me.length ? table(['Champion', 'Gegen Menschen', 'Gegen Computer', 'Kills / Tode / Vorlagen'], me.map(([n, m]) => [n, wl((s.vhc || {})[n]), wl((s.vbc || {})[n]), [m[2], m[3], m[4]].map(v => (v / m[0]).toFixed(1).replace('.', ',')).join(' / ')])) : '<p>Noch keine Partie beendet. Nach deiner ersten steht sie hier.</p>';
   if (all.length) h += '<h3>Alle Champions in deinen Partien</h3>' + table(['Champion', 'Gespielt', 'Gewonnen'], all.map(([n, a]) => [n, a[0], pct(a[1], a[0])]));
   if (T) h += `<h3>Gerade stark: Computertest</h3><p>${T.games} Duelle, Computer gegen Computer auf Schwer (${T.date}, 1 gegen 1, Nexus). Der Computer spielt anders als ihr, nimm das nur als grobe Richtung.</p>` + table(['Platz', 'Champion', 'Siegquote'], T.rows.map((r, i) => [i + 1, r[0], r[1] + ' %']));
   return h;
