@@ -173,7 +173,12 @@ function finish(S) {
   if (!G.noted) { G.noted = true; Notes.record(G.picks, G.me, S.o, S.U, i => tmOf(i, G.n), hudTp.some((t, i) => t != null && tmOf(i, G.n) !== G.tm)); }
   const won = S.o === G.tm, t = S.t / 30, w = S.y[0], du = G.duo, foe = G.names[1 - G.me] || ''; $('e-t').textContent = won ? 'Sieg' : 'Niederlage'; $('end').classList.toggle('won', won);
   $('e-s').textContent = ({ blood: won ? 'Erstes Blut: Du hast ' + foe + ' besiegt' : 'Erstes Blut: ' + foe + ' hat dich besiegt', kills: (won ? 'Euer' : 'Das andere') + ' Team hat zuerst ' + G.R.k + ' Kills geschafft', tower: won ? (du ? 'Ihr habt' : 'Du hast') + ' den ersten Turm zerstört' : (du ? 'Euer' : 'Dein') + ' Turm ist als Erster gefallen', cs: (won ? (du ? 'Ihr habt' : 'Du hast') : du ? 'Das andere Team hat' : foe + ' hat') + ' zuerst ' + G.R.c + ' Minions geschafft', nexus: won ? 'Der gegnerische Nexus ist gefallen' : (du ? 'Euer' : 'Dein') + ' Nexus ist gefallen' })[w] + '. Dauer: ' + clock(t) + ' Minuten.';
-  $('e-tab').innerHTML = S.U.map((u, i) => `<div class="t${tmOf(i, G.n) === G.tm ? 0 : 1}"><img src="${faces[G.picks[i]]}" alt=""><b>${esc(G.names[i])}</b><span>Stufe ${u.lvl}</span><span>${u.k} / ${u.d} / ${u.as} <small>K/T/A</small></span><span>${u.cs} Minions</span><span>${u.dd.toLocaleString('de-DE')} Schaden</span></div>`).join(''); $('e-again').textContent = L.on ? 'Revanche' : 'Noch einmal'; L.auto = false; show('end'); endInfo(); view.lock = true; Snd.play(won ? 'win' : 'lose', 1);
+  $('e-tab').innerHTML = S.U.map((u, i) => `<div class="t${tmOf(i, G.n) === G.tm ? 0 : 1}"><img src="${faces[G.picks[i]]}" alt=""><b>${esc(G.names[i])}</b><span>Stufe ${u.lvl}</span><span>${u.k} / ${u.d} / ${u.as} <small>K/T/A</small></span><span>${u.cs} Minions</span></div>`).join(''); dmgChart(S.U); $('e-again').textContent = L.on ? 'Revanche' : 'Noch einmal'; L.auto = false; show('end'); endInfo(); view.lock = true; Snd.play(won ? 'win' : 'lose', 1);
+}
+/* Schaden an Champions: Balkenlänge im Verhältnis zum Höchstwert, Prozent vom Gesamtschaden aller */
+function dmgChart(U) {
+  const max = Math.max(1, ...U.map(u => u.dd)), sum = U.reduce((a, u) => a + u.dd, 0) || 1;
+  $('e-dmg').innerHTML = '<h3>Schaden an Champions</h3>' + U.map((u, i) => [u.dd, i]).sort((a, b) => b[0] - a[0]).map(([d, i]) => `<div class="t${tmOf(i, G.n) === G.tm ? 0 : 1}${d === max && d > 0 ? ' top' : ''}"><img src="${faces[G.picks[i]]}" alt=""><b>${esc(G.names[i])}</b><u><i style="width:${(d / max * 100).toFixed(1)}%"></i></u><span>${d.toLocaleString('de-DE')}</span><em>${Math.round(d / sum * 100)} %</em></div>`).join('');
 }
 const clock = t => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
 
