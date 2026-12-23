@@ -129,3 +129,8 @@ span.sh,p.sh{display:block;margin-top:8px;font-size:14px;color:var(--soft)}.sh k
 #s-seats .st em.rk{padding:1px 4px}
 @media (max-height:860px){#s-rank .rankcard{padding:3px 12px 3px 6px;gap:10px}#s-rank .emb{width:46px;height:46px}#s-rank .rankcard div{display:flex;align-items:baseline;gap:10px}#s-rank strong{font-size:26px}#s-rank b{font-size:17px}#s-rank u,#s-rank small{display:none}}
 @media (max-width:1500px){#s-list{flex-wrap:wrap;gap:8px;max-width:calc(100vw - 6vw - 340px)}#s-list button{width:clamp(72px,6.2vw,96px)}}
+
+/* Notizen */
+#b-notes{position:fixed;top:18px;right:2vw;z-index:2;font-weight:700}#b-notes.neu::after{content:'Neu';margin-left:8px;padding:1px 7px;border-radius:8px;background:var(--gold);color:#3a2110;font-size:13px}
+#notes{max-height:86vh;grid-template-rows:auto minmax(0,1fr);overflow:hidden}#notes[hidden]{display:none}#n-body{overflow:auto;padding-right:8px;user-select:text;-webkit-user-select:text}#n-body h3:first-child{margin-top:0}#n-body small{color:var(--soft);font-weight:500}#n-body ul{margin:6px 0 0;padding-left:20px;line-height:1.45}
+.nt{width:100%;border-collapse:collapse;margin-top:6px}.nt th{text-align:left;color:var(--soft);font-weight:700;padding:4px 10px 4px 0}.nt td,.nt td:first-child{padding:3px 10px 3px 0;border-top:1px solid var(--line)}

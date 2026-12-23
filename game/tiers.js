@@ -1,0 +1,1 @@
+window.TIERS={"games": 364, "date": "23.12.2026", "rows": [["Korro", 69], ["Morr", 67], ["Pip", 63], ["Zita", 62], ["Bjarne", 60], ["Fenna", 58], ["Ignara", 56], ["Arik", 48], ["Rasko", 46], ["Borrik", 44], ["Nyra", 38], ["Brakk", 35], ["Nox", 31], ["Fynn", 23]]};
