@@ -1,0 +1,30 @@
+/* Nebelsteg – Turnier-Ränge. Alle Zeichen sind eigene Entwürfe. */
+'use strict';
+const Rank = (() => {
+  const R = [['Nebel', 0, '#c3cbd8', '#5d6a80'], ['Tau', 30, '#8ff0e4', '#127f8c'], ['Brise', 75, '#b9f58a', '#2f8a4a'],
+    ['Gewitter', 150, '#d3a8ff', '#5a2fb0'], ['Morgenrot', 250, '#ffc061', '#d2361f'], ['Sternenkrone', 400, '#fff3b0', '#c98a12']];
+  const of = tp => { let i = 0; while (i < R.length - 1 && tp >= R[i + 1][1]) i++; return { i, name: R[i][0], min: R[i][1], next: R[i + 1] ? R[i + 1][1] : null, nextName: R[i + 1] ? R[i + 1][0] : '' }; };
+  const poly = (n, a, b, rot = -90) => { let p = ''; for (let k = 0; k < n * 2; k++) { const q = (rot + k * 180 / n) * Math.PI / 180, r = k % 2 ? b : a; p += (k ? 'L' : 'M') + (50 + Math.cos(q) * r).toFixed(1) + ' ' + (50 + Math.sin(q) * r).toFixed(1); } return p + 'Z'; };
+  const wing = (s, n, c) => Array.from({ length: n }, (_, k) => `<path d="M${50 + s * 20} ${46 + k * 9}Q${50 + s * 38} ${40 + k * 9} ${50 + s * (48 - k * 4)} ${22 + k * 13}Q${50 + s * 44} ${52 + k * 9} ${50 + s * 22} ${56 + k * 9}Z" fill="${c}" stroke="#2a1424" stroke-width="2"/>`).join('');
+  const BACK = [
+    () => `<circle cx="50" cy="50" r="34"/>`,
+    () => `<path d="${poly(3, 40, 34.6)}"/>`,
+    c => wing(-1, 2, c) + wing(1, 2, c) + `<circle cx="50" cy="52" r="30"/>`,
+    () => `<path d="${poly(4, 49, 27)}"/>`,
+    c => `<path d="${poly(9, 49, 33)}"/>`,
+    c => wing(-1, 3, c) + wing(1, 3, c) + `<path d="${poly(8, 40, 29)}"/><path d="M30 22L32 3L42 13L50 0L58 13L68 3L70 22Z"/>`,
+  ];
+  const MARK = [
+    `<path d="M30 40q10-7 20 0t20 0M26 52q12-7 24 0t24 0M32 64q9-6 18 0t18 0" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>`,
+    `<path d="M50 28C58 40 66 49 66 59a16 16 0 0 1-32 0C34 49 42 40 50 28Z" fill="#fff"/><path d="M41 60q2 9 10 10" fill="none" stroke="#2aa6b0" stroke-width="4" stroke-linecap="round"/>`,
+    `<path d="M30 45h27a8 8 0 1 0-8-8M28 55h38a9 9 0 1 1-9 9M34 65h12" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>`,
+    `<path d="M56 24L34 55h13l-6 23 26-35H53Z" fill="#fff" stroke="#3a1a70" stroke-width="2.5" stroke-linejoin="round"/>`,
+    `<path d="M35 55a15 15 0 0 1 30 0Z" fill="#fff"/><path d="M50 27v7M30 37l5 5M70 37l-5 5" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/><path d="M27 70q23-22 46 0M27 58h46" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/>`,
+    `<path d="${poly(5, 23, 10)}" fill="#fff" stroke="#8a5a08" stroke-width="2.5" stroke-linejoin="round"/><circle cx="50" cy="50" r="4.5" fill="#e8a020"/>`,
+  ];
+  let n = 0;
+  const svg = tp => { const i = of(tp).i, id = 'rg' + (++n), [, , a, b] = R[i]; return `<svg class="emb" viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><g fill="url(#${id})" stroke="#2a1424" stroke-width="2.5" stroke-linejoin="round">${BACK[i](`url(#${id})`)}</g><circle cx="50" cy="${i === 2 ? 52 : 50}" r="24" fill="${b}" stroke="${a}" stroke-width="3"/>${MARK[i]}</svg>`; };
+  /* Große Karte mit Zeichen, Rang, Punkten und Fortschritt */
+  const card = (tp, name) => { const r = of(tp), p = r.next === null ? 100 : (tp - r.min) / (r.next - r.min) * 100; return `<div class="rankcard rk${r.i}">${svg(tp)}<div>${name ? `<small class="who">${name}</small>` : ''}<b>${r.name}</b><strong>${tp} <span>TP</span></strong><u><i style="width:${p}%"></i></u><small>${r.next === null ? 'Höchster Rang' : 'Noch ' + (r.next - tp) + ' TP bis ' + r.nextName}</small></div></div>`; };
+  return { of, svg, card, R };
+})();

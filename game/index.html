@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Nebelsteg</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="gl"></canvas><canvas id="ov"></canvas>
+
+<main id="menu" class="scr">
+  <h1>Nebelsteg</h1>
+  <p class="sub">Eine Brücke über den Wolken, zwei Teams. 1 gegen 1 oder 2 gegen 2, mit Freunden oder gegen den Computer.</p>
+  <div id="m-tp"></div>
+  <label class="name" for="name">Dein Name<input id="name" maxlength="14" autocomplete="off" spellcheck="false"></label>
+  <nav>
+    <button id="b-host" class="big">Raum für Freunde öffnen</button>
+    <form id="f-join"><input id="code" maxlength="5" placeholder="Code" aria-label="Raum-Code" autocomplete="off" spellcheck="false"><button class="mid">Beitreten</button></form>
+    <button id="b-bot" class="mid">Gegen den Computer üben</button>
+    <div class="row"><button id="b-help">So wird gespielt</button><button id="b-set">Einstellungen</button><button id="b-quit" hidden>Beenden</button></div>
+  </nav>
+</main>
+
+<section id="select" class="scr" hidden>
+  <header><button id="s-back">Zurück</button><div id="s-code" hidden>Raum-Code <b></b><button id="s-copy">Kopieren</button></div><div class="tog" id="s-mode"></div><div class="tog" id="s-rule"></div><div class="tog" id="s-tour"></div><div id="s-rank"></div><div id="s-info"></div></header>
+  <aside id="s-seats"></aside>
+  <article id="s-champ"></article>
+  <footer><div id="s-list"></div><div id="s-go"><div id="s-diff"></div><button id="s-ready" class="big">Bereit</button></div></footer>
+</section>
+
+<section id="hud" hidden>
+  <div id="top"><b id="t-me"></b><span class="sc" id="t-k"></span><span id="t-mid"><span id="t-time"></span><small id="t-lab"></small></span><span class="sc" id="t-d"></span><b id="t-en"></b></div>
+  <div id="deads"></div><div id="news"></div><div id="hint"></div><div id="ping"></div><div id="veil"></div><div id="ally" hidden></div><section id="tab" hidden></section>
+  <div id="bar">
+    <div id="pt"><img id="pt-i" alt=""><span id="pt-l"></span><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="47"/><circle id="pt-x" cx="50" cy="50" r="47" pathLength="100"/></svg><i id="pt-r"></i></div>
+    <div id="mid"><div id="abs"></div><div class="pb hp"><i id="hp-g"></i><i id="hp-s"></i><i id="hp-f"></i><u id="hp-k"></u><span id="hp-t"></span></div><div class="pb mp"><i id="mp-f"></i><span id="mp-t"></span></div></div>
+    <div id="inv"><div id="its"></div><button id="gold"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#ffd45a"/><circle cx="12" cy="12" r="6" fill="none" stroke="#a9741c" stroke-width="2"/></svg><span id="gold-t"></span><kbd>B</kbd></button><button id="pot" hidden></button></div>
+    <dl id="stt"></dl>
+  </div>
+  <canvas id="map" width="520" height="116"></canvas>
+</section>
+<div id="tip" hidden></div><div id="cur" hidden></div>
+<section id="shop" class="pop" hidden><header><h2>Laden</h2><span id="shop-g"></span><button data-close="shop">Schließen</button></header><p>Du kannst jederzeit kaufen. Teile, die du schon hast, werden vom Preis abgezogen und verbaut. Ein Klick auf einen Gegenstand in deiner Leiste verkauft ihn für 60 %.</p><div id="shop-l"></div></section>
+
+<section id="wait" class="pop" hidden><h2>Raum wird angelegt</h2><p>Das dauert nur einen Moment.</p><div class="row"><button id="w-stop">Abbrechen</button></div></section>
+<section id="msg" class="pop" hidden><h2 id="m-t"></h2><p id="m-p"></p><div class="row" id="m-b"></div></section>
+<section id="esc" class="pop" hidden><h2>Pause</h2><p id="esc-p"></p><div class="col"><button data-close="esc" class="big">Weiterspielen</button><button id="e-set">Einstellungen</button><button id="e-help">So wird gespielt</button><button id="e-leave">Partie verlassen</button></div></section>
+<section id="set" class="pop" hidden><header><h2>Einstellungen</h2><button data-close="set">Fertig</button></header>
+  <label for="v-sens">Mausempfindlichkeit<span class="rng"><input type="range" id="v-sens" min="20" max="300" step="5"><output id="v-sens-o"></output></span></label>
+  <p class="note">Bei 100 % nutzt das Spiel direkt den Windows-Zeiger, das fühlt sich am flüssigsten an. Andere Werte gelten nur in der Partie.</p>
+  <label for="v-cur">Mauszeiger<select id="v-cur"><option value="32">Normal</option><option value="48">Groß</option><option value="64">Sehr groß</option></select></label>
+  <label for="v-hold">Maus im Spielfenster halten<input type="checkbox" id="v-hold"></label>
+  <div class="qcr"><span>Quickcast</span><div id="qc"></div></div>
+  <p class="note">Leuchtet eine Taste, wirkt sie sofort beim Drücken. Sonst zeigt Halten die Reichweite und Loslassen wirkt. Gilt für alle Champions.</p>
+  <label for="v-sfx">Effekte<input type="range" id="v-sfx" min="0" max="100"></label>
+  <label for="v-mus">Musik<input type="range" id="v-mus" min="0" max="100"></label>
+  <label for="v-q">Grafik<select id="v-q"><option value="2">Hoch</option><option value="1">Mittel</option><option value="0">Niedrig</option></select></label>
+  <label for="v-shake">Kamerawackeln<input type="checkbox" id="v-shake"></label>
+  <label for="v-fs">Vollbild<button id="v-fs" type="button">Umschalten (F11)</button></label>
+</section>
+<section id="help" class="pop wide" hidden><header><h2>So wird gespielt</h2><button data-close="help">Alles klar</button></header>
+  <div class="two"><div><h3>Ziel</h3><p>Schnelle Regel: Im 1 gegen 1 gewinnt der erste Kill, der erste Turm oder 100 Minions. Im 2 gegen 2 sind es 5 Kills, der erste Turm oder zusammen 150 Minions. Nexus-Regel: Reißt erst beide Türme und dann den Nexus ein. Ab Minute 20 bröckeln die Gebäude von selbst. Stirbst du, ohne dass dich in den letzten 10 Sekunden ein Gegner getroffen hat, zählt das nicht als Kill.</p><h3>Gold</h3><p>Gold tröpfelt dauernd herein. Extra gibt es, wenn du einem Minion den letzten Schlag versetzt, für Türme und für den gegnerischen Champion. Liegt ein Spieler weit vorn oder stirbt lange nicht, wächst ein Kopfgeld auf ihn. Wer ihn besiegt, bekommt es dazu.</p><h3>Gut zu wissen</h3><p>Türme schießen auf dich, sobald du unter ihnen den gegnerischen Champion verletzt. Jeder Schuss in Folge trifft 40 % härter. Deine Minions kämpfen zuerst gegen Minions. Verletzt du den gegnerischen Champion, gehen seine Minions kurz auf dich los. Im hohen Gras sieht dich dein Gegner nicht. Schüttle die Maus, wenn du den Zeiger suchst. Grüne Kräuter heilen alle Verbündeten im Kreis, am meisten den, der sie nimmt. Deine Basis heilt dich, wenn du 10 Sekunden keinen Schaden genommen hast.</p></div>
+  <table><tbody>
+    <tr><td><kbd>Rechtsklick</kbd></td><td>Laufen, auf Gegner angreifen. Von allein greift dein Champion nie an.</td></tr><tr><td><kbd>Q</kbd> <kbd>W</kbd> <kbd>E</kbd> <kbd>R</kbd></td><td>Fähigkeiten zum Mauszeiger. Halten zeigt die Reichweite, Loslassen wirkt. Quickcast stellst du in den Einstellungen ein. R gibt es ab Stufe 5.</td></tr><tr><td><kbd>D</kbd> <kbd>F</kbd></td><td>Blitzsprung und Heilung</td></tr><tr><td><kbd>A</kbd></td><td>Zum Mauszeiger laufen und unterwegs angreifen</td></tr><tr><td><kbd>S</kbd></td><td>Stehen bleiben</td></tr><tr><td><kbd>C</kbd></td><td>Halten zeigt deine Angriffsreichweite</td></tr><tr><td><kbd>Umschalt</kbd></td><td>Halten zeigt bei Fähigkeiten unter der Maus die genaue Rechnung</td></tr><tr><td><kbd>Tab</kbd></td><td>Halten zeigt Gegenstände und Minions beider Spieler</td></tr><tr><td><kbd>B</kbd> / <kbd>G</kbd></td><td>Laden öffnen und schließen (auch mit <kbd>Esc</kbd>) / Heiltrank trinken</td></tr><tr><td><kbd>Z</kbd> / <kbd>Leertaste</kbd></td><td>Kamera lösen und festsetzen / kurz zu dir</td></tr><tr><td><kbd>Minimap</kbd></td><td>Linksklick verschiebt die Kamera, Rechtsklick läuft dorthin</td></tr><tr><td><kbd>Mausrad</kbd></td><td>Zoom</td></tr><tr><td><kbd>1</kbd> bis <kbd>4</kbd></td><td>Sprechblasen</td></tr><tr><td><kbd>Enter</kbd> / <kbd>Umschalt</kbd>+<kbd>Enter</kbd></td><td>Chat an dein Team / an alle</td></tr><tr><td><kbd>F11</kbd> / <kbd>Esc</kbd></td><td>Vollbild / Menü</td></tr>
+  </tbody></table></div></section>
+<section id="end" class="scr" hidden><h1 id="e-t"></h1><p id="e-s" class="sub"></p><p id="e-tour"></p><div id="e-tp"></div><div id="e-tab"></div><div class="row"><button id="e-again" class="big">Revanche</button><button id="e-lobby" class="mid">Lobby</button><button id="e-menu" class="mid">Zum Startmenü</button></div><p id="e-w"></p></section>
+<div id="chat" class="closed"><div id="chat-log"></div><label><b id="chat-to">Team</b><input id="chat-in" maxlength="120" autocomplete="off" spellcheck="false" placeholder="Nachricht, Tab wechselt Team / Alle"></label></div>
+<div id="load">Nebelsteg wird aufgebaut …</div>
+<script src="lib/three.min.js"></script><script src="lib/peerjs.min.js"></script>
+<script src="sim.js"></script><script src="figure.js"></script><script src="fig/brakk_tex.js"></script><script src="fig/brakk.js"></script><script src="fig/brakk_lo.js"></script><script src="fig/fenna_tex.js"></script><script src="fig/w_fenna_tex.js"></script><script src="fig/w_fenna.js"></script><script src="fig/fenna.js"></script><script src="fig/fenna_lo.js"></script><script src="fig/ignara_tex.js"></script><script src="fig/w_ignara_tex.js"></script><script src="fig/w_ignara.js"></script><script src="fig/ignara.js"></script><script src="fig/ignara_lo.js"></script><script src="fig/nox_tex.js"></script><script src="fig/nox_w_tex.js"></script><script src="fig/nox_w.js"></script><script src="fig/nox.js"></script><script src="fig/nox_lo.js"></script><script src="fig/pip_tex.js"></script><script src="fig/w_pip_tex.js"></script><script src="fig/w_pip.js"></script><script src="fig/pip.js"></script><script src="fig/pip_lo.js"></script><script src="fig/borrik_tex.js"></script><script src="fig/w_borrik_tex.js"></script><script src="fig/w_borrik.js"></script><script src="fig/borrik.js"></script><script src="fig/borrik_lo.js"></script><script src="fig/arik_tex.js"></script><script src="fig/w_arik_tex.js"></script><script src="fig/w_arik.js"></script><script src="fig/arik.js"></script><script src="fig/arik_lo.js"></script><script src="fig/fynn_tex.js"></script><script src="fig/w_fynn_tex.js"></script><script src="fig/w_fynn.js"></script><script src="fig/fynn.js"></script><script src="fig/fynn_lo.js"></script><script src="fig/korro_tex.js"></script><script src="fig/korro.js"></script><script src="fig/korro_lo.js"></script><script src="fig/nyra_tex.js"></script><script src="fig/w_nyra_tex.js"></script><script src="fig/w_nyra.js"></script><script src="fig/nyra.js"></script><script src="fig/nyra_lo.js"></script><script src="fig/zita_tex.js"></script><script src="fig/w_zita_tex.js"></script><script src="fig/w_zita.js"></script><script src="fig/zita.js"></script><script src="fig/zita_lo.js"></script><script src="fig/morr_tex.js"></script><script src="fig/w_morr_tex.js"></script><script src="fig/w_morr.js"></script><script src="fig/morr.js"></script><script src="fig/morr_lo.js"></script><script src="fig/rasko_tex.js"></script><script src="fig/w_rasko_tex.js"></script><script src="fig/w_rasko.js"></script><script src="fig/rasko.js"></script><script src="fig/rasko_lo.js"></script><script src="fig/bjarne_tex.js"></script><script src="fig/w_bjarne_tex.js"></script><script src="fig/w_bjarne.js"></script><script src="fig/bjarne.js"></script><script src="fig/bjarne_lo.js"></script><script src="fig/min0_0_tex.js"></script><script src="fig/min0_1_tex.js"></script><script src="fig/min0_0.js"></script><script src="fig/min0_1.js"></script><script src="fig/min1_0_tex.js"></script><script src="fig/min1_1_tex.js"></script><script src="fig/min1_0.js"></script><script src="fig/min1_1.js"></script><script src="fig/min2_0_tex.js"></script><script src="fig/min2_1_tex.js"></script><script src="fig/min2_0.js"></script><script src="fig/min2_1.js"></script><script src="fig/min3_0_tex.js"></script><script src="fig/min3_1_tex.js"></script><script src="fig/min3_0.js"></script><script src="fig/min3_1.js"></script><script src="fig/tower0_0_tex.js"></script><script src="fig/tower0_1_tex.js"></script><script src="fig/tower0_0.js"></script><script src="fig/tower0_1.js"></script><script src="fig/tower1_0_tex.js"></script><script src="fig/tower1_1_tex.js"></script><script src="fig/tower1_0.js"></script><script src="fig/tower1_1.js"></script><script src="fig/nexus_0_tex.js"></script><script src="fig/nexus_1_tex.js"></script><script src="fig/nexus_0.js"></script><script src="fig/nexus_1.js"></script><script src="fig/welt_tex.js"></script><script src="fig/boden_tex.js"></script><script src="fig/welt.js"></script><script src="models.js"></script><script src="fig/brakk_anim.js"></script><script src="fig/fenna_anim.js"></script><script src="fig/ignara_anim.js"></script><script src="fig/nox_anim.js"></script><script src="fig/pip_anim.js"></script><script src="fig/borrik_anim.js"></script><script src="fig/arik_anim.js"></script><script src="fig/fynn_anim.js"></script><script src="fig/korro_anim.js"></script><script src="fig/nyra_anim.js"></script><script src="fig/zita_anim.js"></script><script src="fig/morr_anim.js"></script><script src="fig/rasko_anim.js"></script><script src="fig/bjarne_anim.js"></script><script src="fig/min0_0_anim.js"></script><script src="fig/min0_1_anim.js"></script><script src="fig/min1_0_anim.js"></script><script src="fig/min1_1_anim.js"></script><script src="fig/min3_0_anim.js"></script><script src="fig/min3_1_anim.js"></script><script src="anim.js"></script><script src="sound.js"></script><script src="marks.js"></script>
+<script src="view.js"></script><script src="welt.js"></script><script src="post.js"></script><script src="rank.js"></script>
+<script src="net.js"></script><script src="icons.js"></script><script>Fig.ready().finally(() => { const s = document.createElement('script'); s.src = 'main.js'; document.body.append(s); });</script>
+</body>
+</html>
