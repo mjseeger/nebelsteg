@@ -2,6 +2,7 @@
 /* Notizen im Hauptmenü: Patchnotes, eigene Statistik und die Stärke der Champions aus Computerpartien */
 (function () {
 const PATCH = [
+  ['1.16', '23.12.2026', ['Neue Türme aus Stein und Bronze, passend zum Boden, ohne Schlagschatten.', 'Champions heben sich mit hellem Rand und Bodenschatten ab.', 'Wärmeres Licht mit ziehenden Lichtflecken.', '2 gegen 2: Das Team-Ziel liegt jetzt bei 120 Minions.']],
   ['1.15', '23.12.2026', ['Schnelle Regel, 1 gegen 1: Das Minion-Ziel liegt jetzt bei 60 statt 100.', 'Online spielen nur gleiche Versionen zusammen, also beide einmal neu starten.']],
   ['1.14.2', '23.12.2026', ['Der grüne Ring um die Heilkräuter ist weg.']],
   ['1.14.1', '23.12.2026', ['Statistik getrennt nach Partien gegen echte Menschen und gegen den Computer.']],

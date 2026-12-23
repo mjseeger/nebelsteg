@@ -90,7 +90,7 @@ function poseMinion(m, wk, t) {
   else { j.head.position.x = j.head.userData.p.x - (a < .3 ? .09 * u : 0); j.head.rotation.z = a < .3 ? .1 * u : Math.sin(t * 3 + m.id) * .02; }
 }
 function building(n, team, y, r, h, cl) { const g = new THREE.Group(), tx = Fig.data[n + '_' + team].tex, mat = tx ? Fig.matT('#8a7a70', tx) : Fig.mat('#fff0dd'), m = new THREE.Mesh(Fig.geom(n + '_' + team), mat); m.castShadow = m.receiveShadow = true; g.add(m); if (tx) { mat.color.set('#ded6d0'); mat.envMapIntensity = .5; mat.metalness = .55; } const l = ['#dff4ff', '#fff0cf'][team], d = ['#2f8df0', '#ff6a2c'][team], a = [P('oct', [r], l, [0, 0, 0], [0, 0, 0], [1, 1.75, 1], d)]; for (let i = 0; i < cl; i++) { const q = i * TAU_ / cl; a.push(P('oct', [r * .3], l, [Math.cos(q) * r * 1.6, (i % 2 ? .35 : -.35) * r, Math.sin(q) * r * 1.6], [0, q, .3], [1, 1.9, 1], d)); } const o = new THREE.Mesh(merge(a), glowMat); o.position.y = y; g.add(o); g.userData = { orb: o, mat, body: m, h }; return g; }
-const TAU_ = Math.PI * 2, towerModel = (t, k) => building('tower' + k, t, k ? 4.05 : 4.15, .42, 4.7, 3), nexusModel = t => building('nexus', t, 2.05, .6, 3.3, 5);
+const TAU_ = Math.PI * 2, nexusModel = t => building('nexus', t, 2.05, .6, 3.3, 5);
 
 /* Flugkörper nach Art (k) */
 const SHOTGEO = {};

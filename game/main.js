@@ -5,7 +5,7 @@ const $ = id => document.getElementById(id), app = window.nebelsteg || null;
 const store = { get(k, d) { try { const v = JSON.parse(localStorage.getItem('nebelsteg.' + k)); return v ?? d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('nebelsteg.' + k, JSON.stringify(v)); } catch (e) { } } };
 const KEYS = ['Q', 'W', 'E', 'R', 'D', 'F'], esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const view = new View($('gl'), $('ov')); const faces = view.portraits();
-const cfg = Object.assign({ sfx: 70, mus: 35, q: 2, shake: true, champ: 1, diff: 1, mode: 1, rule: 'schnell', sens: 100, cur: 32, hold: true, qc: [0, 0, 0, 0, 1, 1], name: '' }, store.get('cfg', {})); const save = () => store.set('cfg', cfg), VER = '1.15'; cfg.champ = Math.min(cfg.champ, Sim.CH.length - 1);
+const cfg = Object.assign({ sfx: 70, mus: 35, q: 2, shake: true, champ: 1, diff: 1, mode: 1, rule: 'schnell', sens: 100, cur: 32, hold: true, qc: [0, 0, 0, 0, 1, 1], name: '' }, store.get('cfg', {})); const save = () => store.set('cfg', cfg), VER = '1.16'; cfg.champ = Math.min(cfg.champ, Sim.CH.length - 1);
 Snd.sfx = cfg.sfx / 100; Snd.mus = cfg.mus / 100; view.noShake = !cfg.shake; view.setQuality(cfg.q);
 
 /* ---------- Bildschirme ---------- */
@@ -69,7 +69,7 @@ function openLobby() { L.r = 0; L.auto = false; clearChat(); if (owner()) { L.se
 /* Sicht eines Platzes auf die Lobby */
 const viewFor = me => ({ m: cfg.mode, u: cfg.rule, you: me, t: { on: T.on ? 1 : 0, s: T.s.slice(), x: T.x.map(a => a.slice()), id: T.id }, s: L.seats.map((s, i) => ({ p: s.k === 'me' ? cfg.tp || 0 : s.tp || 0, h: (s.used || []).slice(), k: s.k === 'bot' ? 0 : 1, n: s.n, r: s.r ? 1 : 0, c: s.k !== 'bot' && tmOf(i, L.seats.length) === tmOf(me, L.seats.length) ? s.c : -1, o: s.k === 'me' ? 1 : 0 })) });
 const now_ = () => owner() ? viewFor(L.seats.indexOf(mySeat())) : L.view;
-const GOAL = (u, m) => u === 'nexus' ? 'Ziel: den gegnerischen Nexus zerstören' : m > 1 ? 'Ziel: 5 Kills, erster Turm oder 150 Minions' : 'Ziel: erster Kill, erster Turm oder 60 Minions';
+const GOAL = (u, m) => u === 'nexus' ? 'Ziel: den gegnerischen Nexus zerstören' : m > 1 ? 'Ziel: 5 Kills, erster Turm oder 120 Minions' : 'Ziel: erster Kill, erster Turm oder 60 Minions';
 let champK = -1;
 let hudTp = [];
 function drawSel(all) {
