@@ -26,7 +26,7 @@ class View {
     // Bodenmarkierungen
     this.ringG = new THREE.RingGeometry(.94, 1, 64); this.ringG.rotateX(-Math.PI / 2); this.discG = new THREE.CircleGeometry(1, 48); this.discG.rotateX(-Math.PI / 2); this.recG = new THREE.PlaneGeometry(1, 1); this.recG.rotateX(-Math.PI / 2); this.recG.translate(.5, 0, 0);
     this.flat = (g, c, o = .5, add) => { const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: o, depthWrite: false, blending: add ? 2 : 1, fog: false, polygonOffset: true, polygonOffsetFactor: -2 })); m.position.y = .05; m.renderOrder = 2; return m; };
-    this.relR = Sim.MAP.relics.map(r => { const g = this.flat(this.ringG, '#8fe58a', .5); g.position.set(r.x, .06, r.z); g.scale.setScalar(Sim.RELR); W.add(g); return g; });
+    this.relR = Sim.MAP.relics.map(r => { const g = this.flat(this.ringG, '#8fe58a', .5); g.position.set(r.x, .06, r.z); g.scale.setScalar(Sim.RELR); return g;   /* Ring bleibt unsichtbar, nur die Pflanze zeigt die Heilung */ });
     this.fatG = new THREE.RingGeometry(.925, 1, 72); this.fatG.rotateX(-Math.PI / 2); this.arcG = new THREE.RingGeometry(.86, 1, 26, 1, 0, 1.7); this.arcG.rotateX(-Math.PI / 2);
     const M = (k, c, o) => Marks.mesh(k, c, o);
     this.ind = { dd: this.flat(this.discG, '#00d8b8', .14), dr: M('range', '#00f0c8', 1), dp: M('lane', '#5cffe6', .8), jr: M('range', '#ffc43a', .95), ring: M('range', '#fff3d6', .85), disc: M('area', '#8fd0ff', .95), rim: M('unit', '#d8f0ff', .95), rec: M('lane', '#8fd0ff', .85), tip: M('head', '#8fd0ff', .95), tw: M('range', '#ff6b52', .6) }; Object.values(this.ind).forEach(m => { m.visible = false; m.position.y = .07; W.add(m); });

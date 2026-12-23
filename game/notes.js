@@ -2,6 +2,7 @@
 /* Notizen im Hauptmenü: Patchnotes, eigene Statistik und die Stärke der Champions aus Computerpartien */
 (function () {
 const PATCH = [
+  ['1.14.2', '23.12.2026', ['Der grüne Ring um die Heilkräuter ist weg.']],
   ['1.14.1', '23.12.2026', ['Statistik getrennt nach Partien gegen echte Menschen und gegen den Computer.']],
   ['1.14', '23.12.2026', ['Neu: Notizen oben rechts im Hauptmenü mit Patchnotes und Statistiken.']],
   ['1.13.2', '23.12.2026', ['Behoben: Die Rang-Karte lag über „Partie starten“ und der Schwierigkeitswahl.']],
