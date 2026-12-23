@@ -2,6 +2,7 @@
 /* Notizen im Hauptmenü: Patchnotes, eigene Statistik und die Stärke der Champions aus Computerpartien */
 (function () {
 const PATCH = [
+  ['1.21', '23.12.2026', ['Abklingzeiten laufen weiter, während du tot bist.', 'Heilpunkte am Boden: seltener (alle 75 statt 45 Sekunden, erstmals nach 40) und rund ein Drittel schwächer.', 'Heilung (F) heilt rund 30 % weniger.', 'Balance: Korro und Bjarne etwas schwächer, Fynn, Rasko, Fenna, Arik und Nyra etwas stärker, Brakk leicht angepasst.', 'Minions, die dein nächster Angriff tötet, haben eine goldene Lebensleiste.', 'Todesrückblick wie in League: jeder Angriff, jede Fähigkeit und jedes Item mit Schaden, getrennt nach körperlich und Magie, dazu die übrigen benutzten Fähigkeiten.', 'In der Übersicht steht jetzt K/D/A.', 'Killanzeige oben rechts.', 'Heilpunkte aus Stein, passend zum Boden.', 'Die Auflösung erholt sich wieder, wenn das Spiel flüssig läuft.']],
   ['1.18', '23.12.2026', ['Neuer Turm: Sandstein und Bronze, Kristall in Teamfarbe, ohne Schlagschatten.']],
   ['1.17.1', '23.12.2026', ['Schlichtere Lebensleiste über den Türmen.']],
   ['1.17', '23.12.2026', ['Spielende: Balkendiagramm zum Schaden an Champions, mit Anteil in Prozent.']],
