@@ -190,3 +190,8 @@ span.sh,p.sh{display:block;margin-top:8px;font-size:14px;color:var(--soft)}.sh k
 #s-diff button:disabled{opacity:.35;cursor:default}
 @media(min-width:861px){#select footer{flex-wrap:nowrap}#s-list{min-width:0;flex:0 1 auto;flex-wrap:wrap}#s-go{flex:none;width:clamp(290px,27vw,360px)}}
 @media(max-width:1600px){#select::after{display:none}}
+#egg{position:fixed;inset:0;z-index:60;pointer-events:none;overflow:hidden;display:grid;place-items:center}
+#egg i{position:absolute;top:-70px;font-style:normal;animation:egg-fall 3s linear forwards}
+#egg b{max-width:80vw;text-align:center;font-size:clamp(28px,4.4vw,60px);color:var(--gold);background:rgba(42,20,36,.92);border:3px solid var(--gold);border-radius:18px;padding:18px 30px;animation:egg-pop .5s ease-out}
+@keyframes egg-fall{to{transform:translateY(calc(100vh + 140px)) rotate(380deg)}}
+@keyframes egg-pop{from{transform:scale(.3);opacity:0}70%{transform:scale(1.08)}}

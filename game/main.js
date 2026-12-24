@@ -361,6 +361,16 @@ function frame(now) {
 Friends.init({ cfg, save, faces, esc, skins: SKINS,
   profile: () => ({ n: myName(), tp: cfg.tp || 0, bp: cfg.bp || 0, bw: cfg.bw || 0, bl: cfg.bl || 0, c: cfg.champ, sk: skinOf(cfg.champ), st: screen === 'hud' || screen === 'end' ? 'game' : screen === 'select' ? 'lobby' : 'menu', room: screen === 'select' && L.on && net && net.isHost && net.code ? net.code : '' }),
   join: c => { if (G && screen === 'hud') return; $('code').value = c; $('f-join').requestSubmit(); } });
+/* Gimmick: im Hauptmenü heimlich "gabriel" tippen */
+let egg = '';
+addEventListener('keydown', e => {
+  if (screen !== 'menu' || e.target.tagName === 'INPUT' || e.key.length !== 1) return;
+  egg = (egg + e.key.toLowerCase()).slice(-7);
+  if (egg !== 'gabriel' || $('egg')) return;
+  const d = document.createElement('div'); d.id = 'egg';
+  d.innerHTML = Array.from({ length: 45 }, () => `<i style="left:${Math.random() * 96}%;animation-delay:${(Math.random() * 2.2).toFixed(2)}s;font-size:${28 + Math.random() * 36 | 0}px">🦆</i>`).join('') + '<b>Gabriel ist offiziell der größte Noob im Nebel</b>';
+  document.body.appendChild(d); Snd.init(); Snd.play('click', .7); setTimeout(() => d.remove(), 5500);
+});
 window.NB = { get G() { return G; }, get cur() { return cur; }, view, L, cmd, cast, begin, tryStart, finish, ui, get net() { return net; } };
 show('menu'); requestAnimationFrame(t => { prev = t; frame(t); $('load').style.opacity = 0; setTimeout(() => $('load').remove(), 600); });
 }
