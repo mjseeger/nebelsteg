@@ -186,3 +186,7 @@ span.sh,p.sh{display:block;margin-top:8px;font-size:14px;color:var(--soft)}.sh k
 .fr i.dot{width:11px;height:11px;border-radius:50%;background:#6b5a66}.fr i.dot.on{background:#6ee06a;box-shadow:0 0 8px #6ee06a}.fr>span:last-child{display:flex;gap:6px}.fr button{padding:4px 10px;font-size:14px}
 #fr-pro{display:grid;gap:10px}#fr-pro[hidden],#fr-list[hidden],#fr-add[hidden],#fr-me[hidden]{display:none}#fr-pro header{display:flex;gap:12px;align-items:center}#fr-pro header img{width:64px;height:64px;border-radius:50%}#fr-pro header h3{margin:0;flex:1}
 #fr-pro .rankcard{width:auto}#fr-pro dl{display:grid;grid-template-columns:1fr auto;gap:4px 14px;margin:0}#fr-pro dt{color:var(--soft)}#fr-pro dd{margin:0;text-align:right;font-weight:800}
+#s-rank .rankcard.bot b::before{content:'Bot · ';color:var(--soft);font-weight:600}#e-bot .rankcard{margin:4px auto;cursor:pointer;pointer-events:auto}
+#s-diff button:disabled{opacity:.35;cursor:default}
+@media(min-width:861px){#select footer{flex-wrap:nowrap}#s-list{min-width:0;flex:0 1 auto;flex-wrap:wrap}#s-go{flex:none;width:clamp(290px,27vw,360px)}}
+@media(max-width:1600px){#select::after{display:none}}
