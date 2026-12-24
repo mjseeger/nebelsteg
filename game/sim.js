@@ -113,8 +113,8 @@ const CH = [
     s: { hp: [630, 122], ad: [61, 5.2], ar: [30, 5.8], mr: [31, 3.4], as: [.7, .03], ms: 4.35, range: 1.5, mp: [300, 40], reg: 3.4 }, start: 0, build: [25, 30, 32, 28, 13, 22],
     p: ['Blutspur', 'Angriffe gegen Champions unter 40 % Leben treffen 30 % härter.', [], ''],
     a: [
-      { n: 'Schattendolch', d: 'Wirft einen großen Dolch, der verletzt und stark verlangsamt.', v: [['Schaden', 'p', 72, 20, { ad: 1 }]], x: 'Verlangsamt um 45 % für 1,5 Sekunden.', cd: 6, mp: 35, r: 8.5, w: .95, k: 'line', ct: .15, ai: 'poke',
-        fire(g, u, x, z) { g.shot(u, 11, x, z, { sp: 20, range: 8.5, w: .95, dmg: X(this, u, 0), mt: 0, hit: t => g.slow(t, .45, 1.5) }); } },
+      { n: 'Schattendolch', d: 'Wirft einen großen Dolch, der beim ersten Treffer zerbirst und alle in der Nähe verletzt und stark verlangsamt.', v: [['Schaden', 'p', 72, 20, { ad: 1 }]], x: 'Verlangsamt um 45 % für 1,5 Sekunden.', cd: 6, mp: 35, r: 8.5, w: .95, k: 'line', ct: .15, ai: 'poke',
+        fire(g, u, x, z) { g.shot(u, 11, x, z, { sp: 20, range: 8.5, w: .95, dmg: X(this, u, 0), mt: 0, boom: 2.1, bfx: 'shade', hit: t => g.slow(t, .45, 1.5) }); } },
       { n: 'Schattenschritt', d: 'Gleitet durch Gegner hindurch. Trifft er einen Champion, lädt er schneller wieder auf.', v: [['Schaden', 'p', 62, 18, { ad: .75 }]], x: 'Trifft er einen Champion, lädt er 4 Sekunden schneller.', cd: 11, mp: 45, r: 5.2, w: .9, k: 'dash', ct: 0, ai: 'gap',
         fire(g, u, x, z) { const sx = u.x, sz = u.z; g.fx('shade', sx, sz, 1); g.dash(u, x, z, 21, 0, () => { const seg = g.enemies(u).filter(t => t.type !== 'str' && segD(t.x, t.z, sx, sz, u.x, u.z) < 1 + t.r); let h = 0; for (const t of seg) { g.dmg(u, t, X(this, u, 0), 0); if (t.type === 'hero') h = 1; } if (h) u.cd[1] = Math.max(0, u.cd[1] - 4); }); } },
       { n: 'Nebelschleier', d: 'Kurz unsichtbar und schneller. Der nächste Angriff trifft härter.', v: [['Zusatzschaden', 'p', 70, 15, {}]], x: '2 Sekunden unsichtbar, 32 % Lauftempo.', cd: 16, mp: 55, r: 0, w: 1.4, k: 'self', ct: 0, ai: 'gapbuff',

@@ -5,7 +5,7 @@ const $ = id => document.getElementById(id), app = window.nebelsteg || null;
 const store = { get(k, d) { try { const v = JSON.parse(localStorage.getItem('nebelsteg.' + k)); return v ?? d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('nebelsteg.' + k, JSON.stringify(v)); } catch (e) { } } };
 const KEYS = ['Q', 'W', 'E', 'R', 'D', 'F'], esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const view = new View($('gl'), $('ov')); const faces = view.portraits();
-const cfg = Object.assign({ sfx: 70, mus: 35, q: 2, shake: true, champ: 1, diff: 1, mode: 1, rule: 'schnell', sens: 100, cur: 32, hold: true, qc: [0, 0, 0, 0, 1, 1], name: '' }, store.get('cfg', {})); const save = () => store.set('cfg', cfg), VER = '1.21'; cfg.champ = Math.min(cfg.champ, Sim.CH.length - 1);
+const cfg = Object.assign({ sfx: 70, mus: 35, q: 2, shake: true, champ: 1, diff: 1, mode: 1, rule: 'schnell', sens: 100, cur: 32, hold: true, qc: [0, 0, 0, 0, 1, 1], name: '' }, store.get('cfg', {})); const save = () => store.set('cfg', cfg), VER = '1.23'; cfg.champ = Math.min(cfg.champ, Sim.CH.length - 1);
 Snd.sfx = cfg.sfx / 100; Snd.mus = cfg.mus / 100; view.noShake = !cfg.shake; view.setQuality(cfg.q);
 
 /* ---------- Bildschirme ---------- */
@@ -37,11 +37,11 @@ $('s-list').innerHTML = Sim.CH.map((c, i) => `<button data-c="${i}"><img src="${
 $('s-diff').innerHTML = ['Leicht', 'Mittel', 'Schwer'].map((c, i) => `<button data-d="${i}">${c}</button>`).join('');
 $('s-mode').innerHTML = ['1 gegen 1', '2 gegen 2'].map((c, i) => `<button data-m="${i + 1}">${c}</button>`).join('');
 $('s-rule').innerHTML = [['schnell', 'Schnell'], ['nexus', 'Nexus']].map(c => `<button data-r="${c[0]}">${c[1]}</button>`).join('');
-$('s-tour').innerHTML = ['Einzelspiel', 'Turnier Bo5'].map((c, i) => `<button data-t="${i}">${c}</button>`).join('');
+$('s-tour').innerHTML = ['Einzelspiel', 'Turnier Bo1', 'Bo3', 'Bo5'].map((c, i) => `<button data-t="${i}">${c}</button>`).join('');
 $('s-list').onclick = e => { const b = e.target.closest('button'); if (!b || L.r) return; if (usedMine().includes(+b.dataset.c)) return message('Nicht verfügbar', Sim.CH[+b.dataset.c].n + ' wurde in diesem Turnier schon von deinem Team gespielt oder gewählt.'); cfg.champ = +b.dataset.c; save(); view.spin = 0; view.stage(cfg.champ); const q = mySeat(); if (q) q.c = cfg.champ; drawSel(true); net && tick(true); };
 $('s-diff').onclick = e => { const b = e.target.closest('button'); if (b) { cfg.diff = +b.dataset.d; save(); drawSel(); } };
 $('s-mode').onclick = e => { const b = e.target.closest('button'); if (b && owner()) { const m = +b.dataset.m; if (m === 1 && L.seats.filter(s => s.k !== 'bot').length > 2) return message('Zu viele Spieler', 'Ihr seid mehr als zwei. Im 1 gegen 1 ist nur Platz für einen Gast.'); cfg.mode = m; save(); fitSeats(); tourReset(); drawSel(); } };
-$('s-tour').onclick = e => { const b = e.target.closest('button'); if (b && owner()) { const on = !!+b.dataset.t; if (on === T.on) return; T.on = on; tourReset(); drawSel(true); net && tick(true); } };
+$('s-tour').onclick = e => { const b = e.target.closest('button'); if (b && owner()) { const n = +b.dataset.t; if (n === (T.on ? T.b : 0)) return; T.on = n > 0; if (n) T.b = n; tourReset(); drawSel(true); net && tick(true); } };
 $('s-rule').onclick = e => { const b = e.target.closest('button'); if (b && owner()) { cfg.rule = b.dataset.r; save(); drawSel(); } };
 $('s-seats').onclick = e => { const b = e.target.closest('button'); if (!b) return; const i = +b.dataset.i; if (running()) return message('Turnier läuft', 'Während einer Serie bleiben die Teams gleich.'); if (owner()) moveSeat(mySeat(), i); else { L.want = i; L.ws++; tick(true); } drawSel(); };
 { const el = $('select'); let px = null; const free = e => !e.target.closest('button,input,article,aside,header,footer');
@@ -53,27 +53,57 @@ $('s-back').onclick = () => { drop(); show('menu'); };
 $('s-ready').onclick = () => { if (owner()) return tryStart(); L.r = L.r ? 0 : 1; drawSel(); tick(true); };
 const mySeat = () => L.seats.find(s => s.k === 'me'), bot = () => ({ k: 'bot', n: 'Computer', c: 0, r: 1 });
 function fitSeats() { const n = cfg.mode * 2, H = L.seats.filter(s => s.k !== 'bot'), o = Array.from({ length: n }, bot); for (const h of H) { const i = L.seats.indexOf(h); if (i < n && o[i].k === 'bot') o[i] = h; else { const f = o.findIndex(s => s.k === 'bot'); if (f >= 0) o[f] = h; } } L.seats = o; if (net) net.max = n - 1; }
-/* Turnier: Best of 5. Was ein Team gespielt hat, ist für das ganze Team gesperrt. s = Siege je Team, x = gesperrte Champions je Team.
+/* Turnier: Best of 1, 3 oder 5 (T.b = noetige Siege 1, 2, 3). Was ein Team gespielt hat, ist für das ganze Team gesperrt. s = Siege je Team, x = gesperrte Champions je Team.
    Turnierpunkte gibt es für den Seriensieg gegen Menschen, je klarer desto mehr. Sie bleiben in den Einstellungen auf diesem PC. */
-const T = { on: false, s: [0, 0], x: [[], []], id: Date.now() }, BEST = 3, POINTS = [30, 20, 15];
-const tourDone = s => Math.max(...s) >= BEST, running = () => { const V = now_(); return !!(V && V.t && V.t.on && (V.t.s[0] || V.t.s[1]) && !tourDone(V.t.s)); };
+const T = { on: false, b: 3, s: [0, 0], x: [[], []], id: Date.now() }, POINTS = { 1: [6], 2: [18, 12], 3: [30, 20, 15] };
+const tourDone = (s, b) => Math.max(...s) >= b, running = () => { const V = now_(); return !!(V && V.t && V.t.on && (V.t.s[0] || V.t.s[1]) && !tourDone(V.t.s, V.t.on)); };
 function tourReset() { T.s = [0, 0]; T.x = [[], []]; T.id = Math.max(Date.now(), T.id + 1); for (const q of L.seats) q.used = []; }
 const showTp = () => { $('m-tp').innerHTML = Rank.card(cfg.tp || 0); $('s-rank').innerHTML = Rank.card(cfg.tp || 0); }; showTp();
+/* Skins je Champion. Gold gibt es ab dem Bot-Rang Schraubenbrecher (einmal erreicht bleibt frei). */
+const SKINS = ['Standard', 'Frost', 'Schatten', 'Gold'], GOLD_AT = 100;
+const goldOpen = () => (cfg.bm || 0) >= GOLD_AT, skinOf = c => { const k = (cfg.skins || {})[c] || 0; return k === 3 && !goldOpen() ? 0 : k; };
+view.skinFn = skinOf;
+let skinHtml = '';
+function drawSkins() { const k = skinOf(cfg.champ), h = SKINS.map((n, i) => `<button data-k="${i}" aria-pressed="${i === k}" class="sk${i}${i === 3 && !goldOpen() ? ' lock' : ''}"><i></i>${n}</button>`).join(''); if (h !== skinHtml) $('s-skin').innerHTML = skinHtml = h; }
+$('s-skin').onclick = e => { const b = e.target.closest('button'); if (!b || L.r) return; const k = +b.dataset.k; if (k === 3 && !goldOpen()) return message('Noch gesperrt', 'Gold schaltest du mit ' + GOLD_AT + ' Bot-Punkten frei (Rang Schraubenbrecher). Die gibt es für Siege gegen schwere Computergegner.'); (cfg.skins = cfg.skins || {})[cfg.champ] = k; save(); drawSkins(); view.stage(cfg.champ); const q = mySeat(); if (q) q.sk = k; net && tick(true); };
+/* Bot-Rang: nur wenn alle Gegner Computer auf Schwer sind */
+function botAward(S) { $('e-bot').innerHTML = ''; if (G.botDone) return; G.botDone = true; const foeHuman = hudTp.some((t, i) => t != null && tmOf(i, G.n) !== G.tm); if (foeHuman) return;
+  if (G.diff !== 2) { $('e-bot').innerHTML = '<p>Bot-Punkte gibt es nur gegen schwere Computergegner.</p>'; return; }
+  const won = S.o === G.tm, old = cfg.bp || 0, oldRank = Rank.botOf(old), gold = goldOpen(), c = G.picks[G.me];
+  cfg.bp = Math.max(0, old + (won ? (G.rule === 'nexus' ? 20 : 10) : -3)); cfg.bm = Math.max(cfg.bm || 0, cfg.bp);
+  if (won) { cfg.bw = (cfg.bw || 0) + 1; cfg.bs = (cfg.bs || 0) + 1; cfg.bb = Math.max(cfg.bb || 0, cfg.bs); (cfg.bc = cfg.bc || {})[c] = (cfg.bc[c] || 0) + 1; } else { cfg.bl = (cfg.bl || 0) + 1; cfg.bs = 0; }
+  save(); showBot(); const r = Rank.botOf(cfg.bp), d = cfg.bp - old;
+  $('e-bot').innerHTML = `<p class="gain">${d < 0 ? '−' : '+'}${Math.abs(d)} Bot-Punkte · ${r.name} (${cfg.bp})${r.i > oldRank.i ? ' · Aufgestiegen!' : ''}${!gold && goldOpen() ? ' · Gold-Skin freigeschaltet!' : ''}</p>`; }
+function showBot() { const r = Rank.botOf(cfg.bp || 0); $('m-bot').innerHTML = `${Rank.botSvg(r.i)}<span>Bot-Rang <b>${r.name}</b></span><strong>${cfg.bp || 0}</strong>`; }
+showBot();
+/* Alle Raenge: Klick auf die eigene Rang-Karte, zwei Reiter */
+function showRanks(tab = 0) { const bot = tab === 1, tp = bot ? cfg.bp || 0 : cfg.tp || 0, me = bot ? Rank.botOf(tp) : Rank.of(tp), list = bot ? Rank.B : Rank.R;
+  const rows = (bot ? [5, 4, 3, 2, 1, 0] : [5, 4, 3, 2, 1, 0, 6]).map(i => { const [name, min] = list[i], range = !bot && i === 6 ? 'unter 0' : i === 5 ? 'ab ' + min : min + ' bis ' + (list[i + 1][1] - 1), mine = i === me.i, p = me.next === null ? 100 : tp < 0 ? Math.max(4, 100 + tp) : (tp - me.min) / (me.next - me.min) * 100;
+    return `<div class="${bot ? 'bt' + i : 'rk' + i}${mine ? ' me' : ''}">${bot ? Rank.botSvg(i) : Rank.svg(i === 6 ? -1 : min)}<b>${name}${mine ? '<em>◀ Du bist hier</em>' : ''}</b><span>${range} ${bot ? 'BP' : 'TP'}</span>${mine ? `<small>${tp} ${bot ? 'BP' : 'TP'}${me.next === null ? '' : ' · noch ' + (me.next - tp) + ' bis ' + me.nextName}</small><u><i style="width:${p}%"></i></u>` : ''}</div>`; }).join('');
+  const best = Object.entries(cfg.bc || {}).sort((a, b) => b[1] - a[1]).slice(0, 3);
+  $('rk-b').innerHTML = (bot ? `<section id="rk-st">${[[cfg.bw || 0, 'Siege'], [cfg.bl || 0, 'Niederlagen'], [cfg.bs || 0, 'Serie'], [cfg.bb || 0, 'Beste Serie']].map(([v, n]) => `<p><b>${v}</b>${n}</p>`).join('')}</section>${best.length ? `<section id="rk-ch">${best.map(([c, w], i) => `<p><em>${i + 1}.</em><img src="${faces[c]}" alt="">${Sim.CH[c].n}<small>${w} ${w > 1 ? 'Siege' : 'Sieg'}</small></p>`).join('')}</section>` : ''}` : '') + rows;
+  $('rk-n').textContent = bot ? 'Nur gegen Computergegner auf Schwer: Sieg +10 (Nexus +20), Niederlage −3. Ab 100 Punkten ist der Gold-Skin frei.' : 'Turnierpunkte zählen nur gegen Menschen. Der Sieger bekommt und der Verlierer verliert: Bo1 6, Bo3 12 bis 18, Bo5 15 bis 30, je klarer, desto mehr. Unter 0 landest du in der Elohell.';
+  document.querySelectorAll('#rk-tabs button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.r === tab));
+  $('ranks').hidden = false; const box = $('ranks'); box.scrollTop = 0; if (!bot) box.querySelector('.me').scrollIntoView({ block: 'nearest' }); }
+$('rk-tabs').onclick = e => { const b = e.target.closest('button'); if (b) showRanks(+b.dataset.r); };
+$('m-bot').onclick = () => showRanks(1);
+document.addEventListener('click', e => { if (e.target.closest('#m-tp, #s-rank, #e-tp .rankcard')) { Snd.init(); Snd.play('click', .7); showRanks(0); } });
 /* Gesperrt für mich: alles, was mein Team schon gespielt hat, und was ein bereiter Mitspieler gerade gewählt hat */
-const usedMine = () => { const V = now_(); if (!V || !V.t || !V.t.on || !V.s[V.you]) return []; const mine = tmOf(V.you, V.s.length), mates = V.s.filter((s, i) => i !== V.you && tmOf(i, V.s.length) === mine && s.k && s.r).map(s => s.c); return (tourDone(V.t.s) ? [] : V.t.x[mine]).concat(mates); };
-const taken = i => { const t = tmOf(i, L.seats.length), c = L.seats[i].c; return (!tourDone(T.s) && T.x[t].includes(c)) || L.seats.some((q, j) => j !== i && q.k !== 'bot' && q.r && tmOf(j, L.seats.length) === t && q.c === c); };
+const usedMine = () => { const V = now_(); if (!V || !V.t || !V.t.on || !V.s[V.you]) return []; const mine = tmOf(V.you, V.s.length), mates = V.s.filter((s, i) => i !== V.you && tmOf(i, V.s.length) === mine && s.k && s.r).map(s => s.c); return (tourDone(V.t.s, V.t.on) ? [] : V.t.x[mine]).concat(mates); };
+const taken = i => { const t = tmOf(i, L.seats.length), c = L.seats[i].c; return (!tourDone(T.s, T.b) && T.x[t].includes(c)) || L.seats.some((q, j) => j !== i && q.k !== 'bot' && q.r && tmOf(j, L.seats.length) === t && q.c === c); };
 /* Ist der gewählte Champion gesperrt, den nächsten freien nehmen */
 function freeChamp() { const u = usedMine(); if (!u.includes(cfg.champ)) return; cfg.champ = Sim.CH.findIndex((_, i) => !u.includes(i)); save(); const q = mySeat(); if (q) q.c = cfg.champ; if (screen === 'select') view.stage(cfg.champ); net && tick(true); }
 function moveSeat(s, i) { const j = L.seats.indexOf(s); if (j < 0 || !L.seats[i] || L.seats[i].k !== 'bot') return; L.seats[j] = L.seats[i]; L.seats[i] = s; }
 function openLobby() { L.r = 0; L.auto = false; clearChat(); if (owner()) { L.seats = [{ k: 'me', n: myName(), c: cfg.champ, r: 1 }]; fitSeats(); T.on = false; tourReset(); } $('wait').hidden = $('msg').hidden = true; show('select'); drawSel(true); }
 /* Sicht eines Platzes auf die Lobby */
-const viewFor = me => ({ m: cfg.mode, u: cfg.rule, you: me, t: { on: T.on ? 1 : 0, s: T.s.slice(), x: T.x.map(a => a.slice()), id: T.id }, s: L.seats.map((s, i) => ({ p: s.k === 'me' ? cfg.tp || 0 : s.tp || 0, h: (s.used || []).slice(), k: s.k === 'bot' ? 0 : 1, n: s.n, r: s.r ? 1 : 0, c: s.k !== 'bot' && tmOf(i, L.seats.length) === tmOf(me, L.seats.length) ? s.c : -1, o: s.k === 'me' ? 1 : 0 })) });
+const viewFor = me => ({ m: cfg.mode, u: cfg.rule, you: me, t: { on: T.on ? T.b : 0, s: T.s.slice(), x: T.x.map(a => a.slice()), id: T.id }, s: L.seats.map((s, i) => ({ p: s.k === 'me' ? cfg.tp || 0 : s.tp || 0, h: (s.used || []).slice(), k: s.k === 'bot' ? 0 : 1, n: s.n, r: s.r ? 1 : 0, c: s.k !== 'bot' && tmOf(i, L.seats.length) === tmOf(me, L.seats.length) ? s.c : -1, o: s.k === 'me' ? 1 : 0 })) });
 const now_ = () => owner() ? viewFor(L.seats.indexOf(mySeat())) : L.view;
 const GOAL = (u, m) => u === 'nexus' ? 'Ziel: den gegnerischen Nexus zerstören' : m > 1 ? 'Ziel: 5 Kills, erster Turm oder 120 Minions' : 'Ziel: erster Kill, erster Turm oder 60 Minions';
 let champK = -1;
 let hudTp = [];
 function drawSel(all) {
   if (screen !== 'select') return; const V = now_(), own = owner(), c = Sim.CH[cfg.champ];
+  drawSkins();
   if (all || champK !== cfg.champ) { champK = cfg.champ; $('s-champ').innerHTML = `<div><h2>${c.n}</h2><p class="rl">${c.t[0].toUpperCase() + c.t.slice(1)}. ${c.role}, ${['', 'leicht zu spielen', 'mittelschwer', 'anspruchsvoll'][c.diff]}</p></div>` + [[-1, 'Passiv', { n: c.p[0], d: c.p[1], v: c.p[2], x: c.p[3] }], ...c.a.map((a, i) => [i, KEYS[i], a])].map(([i, k, a]) => `<div class="al">${Ico.ab(cfg.champ, i)}<p><b>${k}: ${a.n}</b>${ui.shift ? vals(a.v, a.x, null, true).replaceAll('<br>', ' ') || '<br>' + a.d : '<br>' + a.d}</p></div>`).join('') + (ui.shift ? '' : '<p class="sh"><kbd>Umschalt</kbd> halten zeigt die genauen Werte</p>'); $('s-champ').classList.toggle('full', !!ui.shift); }
   const press = (q, f) => document.querySelectorAll(q + ' button').forEach(b => b.setAttribute('aria-pressed', f(b))); press('#s-list', b => +b.dataset.c === cfg.champ); press('#s-diff', b => +b.dataset.d === cfg.diff);
   $('s-code').hidden = !(L.on && own); if (L.on && own) $('s-code').querySelector('b').textContent = net.code; $('s-diff').hidden = !own; if (V) { freeChamp(); if (champK !== cfg.champ) return drawSel(true); } const used = usedMine(); document.querySelectorAll('#s-list button').forEach(b => b.classList.toggle('used', used.includes(+b.dataset.c))); if (!V) { $('s-info').textContent = 'Verbinde …'; $('s-seats').textContent = ''; return; }
@@ -81,13 +111,13 @@ function drawSel(all) {
   const n = V.s.length, card = (s, i) => { const t = tmOf(i, n), me = i === V.you, cl = `st t${t}${me ? ' me' : ''}${s.k && s.r ? ' ok' : ''}`, im = s.c >= 0 ? `<img src="${faces[num(me ? cfg.champ : s.c, 0, maxC)]}" alt="">` : `<i>${s.k ? '?' : 'PC'}</i>`, st = !s.k ? (n > 2 || L.on ? 'Freier Platz: klicken zum Wechseln' : 'Zufälliger Champion') : me ? 'Das bist du' : s.r ? (s.o ? 'Gastgeber' : 'Bereit') : 'Wählt noch'; const rk = s.k ? `<em class="rk rk${Rank.of(s.p).i}" title="${Rank.of(s.p).name}">${Rank.svg(s.p)}<strong>${s.p}</strong></em>` : ''; const h = `${im}<span><b>${esc(s.n)}</b><small>${st}</small>${V.t.on && s.h.length ? `<span class="hist">${s.h.map(c => `<img src="${faces[c]}" alt="" title="${Sim.CH[c].n}">`).join('')}</span>` : ''}</span>${rk}`; const free = !s.k && (n > 2 || L.on); return s.k ? `<div class="${cl}">${h}</div>` : `<button class="${cl}${free ? ' free' : ''}" data-i="${i}">${h}</button>`; };
   const other = V.s.findIndex((s, i) => !s.k && tmOf(i, n) !== tmOf(V.you, n)), sw = n > 2 && other >= 0 ? `<button class="swap" data-i="${other}">⇄ Ins Team ${tmOf(V.you, n) ? 'Blau' : 'Rot'} wechseln</button>` : '';
   const html = `<h3 class="t0">Team Blau</h3>${V.s.slice(0, n / 2).map(card).join('')}<h3 class="t1">Team Rot</h3>${V.s.slice(n / 2).map((s, i) => card(s, i + n / 2)).join('')}${sw}`; if ($('s-seats')._h !== html) { $('s-seats')._h = html; $('s-seats').innerHTML = html; }
-  const g = V.s.filter(s => s.k && !s.o), wait = g.filter(s => !s.r).map(s => s.n); $('s-info').textContent = V.t.on ? (tourDone(V.t.s) ? 'Turnier entschieden, das nächste Spiel beginnt neu' : `Turnier, Spiel ${V.t.s[0] + V.t.s[1] + 1}: Blau ${V.t.s[0]} zu ${V.t.s[1]} Rot`) : GOAL(V.u, V.m);
+  const g = V.s.filter(s => s.k && !s.o), wait = g.filter(s => !s.r).map(s => s.n); $('s-info').textContent = V.t.on ? (tourDone(V.t.s, V.t.on) ? 'Turnier entschieden, das nächste Spiel beginnt neu' : `Turnier, Spiel ${V.t.s[0] + V.t.s[1] + 1}: Blau ${V.t.s[0]} zu ${V.t.s[1]} Rot`) : GOAL(V.u, V.m);
   const b = $('s-ready'); if (own) { b.textContent = !L.on ? 'Partie starten' : !g.length ? 'Warte auf Freunde …' : wait.length ? 'Warte auf ' + wait.join(', ') : 'Partie starten'; b.disabled = L.on && (!g.length || wait.length > 0); } else { b.disabled = false; b.textContent = L.r ? 'Doch noch ändern' : 'Bereit'; }
 }
 function tryStart() {
-  const g = L.seats.filter(s => s.k === 'p'); if (L.on && (!g.length || g.some(s => !s.r))) return false; if (T.on && tourDone(T.s)) tourReset(); if (T.on && L.seats.some((s, i) => s.k !== 'bot' && taken(i))) return false; const n = L.seats.length, used = new Set(L.seats.filter(s => s.k !== 'bot').map(s => s.c));
+  const g = L.seats.filter(s => s.k === 'p'); if (L.on && (!g.length || g.some(s => !s.r))) return false; if (T.on && tourDone(T.s, T.b)) tourReset(); if (T.on && L.seats.some((s, i) => s.k !== 'bot' && taken(i))) return false; const n = L.seats.length, used = new Set(L.seats.filter(s => s.k !== 'bot').map(s => s.c));
   const free = Sim.CH.map((_, i) => i).filter(i => !used.has(i)).sort(() => Math.random() - .5), PC = ['Computer', 'Computer 2', 'Computer 3']; let q = 0; L.pk = L.seats.map((s, i) => { if (s.k !== 'bot') return s.c; const j = free.findIndex(c => !(T.on && T.x[tmOf(i, n)].includes(c))); return j >= 0 ? free.splice(j, 1)[0] : Math.floor(Math.random() * Sim.CH.length); }); L.nm = L.seats.map(s => s.k === 'bot' ? PC[q++] : s.n); const bots = L.seats.map((s, i) => s.k === 'bot' ? i : -1).filter(i => i >= 0);
-  L.seats.forEach((s, i) => { s.ix = i; if (s.k === 'p') s.r = 0; }); L.gid++; L.auto = false; begin({ mode: L.on ? 'host' : 'bot', picks: L.pk, names: L.nm, me: L.seats.indexOf(mySeat()), rule: cfg.rule, bots }); return true;
+  L.seats.forEach((s, i) => { s.ix = i; if (s.k === 'p') s.r = 0; }); L.gid++; L.auto = false; L.sk = L.seats.map(s => s.k === 'bot' ? 0 : s.k === 'me' ? skinOf(s.c) : s.sk || 0); begin({ mode: L.on ? 'host' : 'bot', skins: L.sk, diff: cfg.diff, picks: L.pk, names: L.nm, me: L.seats.indexOf(mySeat()), rule: cfg.rule, bots }); return true;
 }
 
 /* ---------- Online-Ablauf ---------- */
@@ -96,12 +126,12 @@ function wire() {
   const N = net; N.cb.state = (s, m) => { if (N !== net) return; if (s === 'wait' && screen === 'menu') openLobby(); if (s === 'on' && screen === 'menu') openLobby(); if (s === 'fail') { $('wait').hidden = true; drop(); show('menu'); message('Keine Verbindung', m); } };
   N.cb.data = (d, s) => { if (N === net) N.isHost ? fromGuest(d, s) : fromHost(d); };
 }
-const clean = p => ({ n: String(p.n || 'Gast').slice(0, 14), c: num(p.c, 0, maxC), r: p.r ? 1 : 0 });
+const clean = p => ({ n: String(p.n || 'Gast').slice(0, 14), c: num(p.c, 0, maxC), sk: num(p.sk, 0, 3), r: p.r ? 1 : 0 });
 function fromGuest(d, s) {
   if (d.v !== VER && !d.bye) { net.send({ v: VER, L: {} }, s); net.kick(s); return; } let q = L.seats.find(x => x.s === s);
   if (d.bye) { net.kick(s); if (!q) return; const i = L.seats.indexOf(q), n = q.n; L.seats[i] = bot(); if (G && G.over < 0 && screen === 'hud') { if (L.seats.some(x => x.k === 'p')) { G.bots[q.ix] = new Sim.Bot(G.g, q.ix, 1); news(n + ' ist gegangen', 'Der Computer übernimmt'); } else { G = null; openLobbyKeep(); message('Partie beendet', n + ' hat das Spiel verlassen.'); } } drawSel(); if (screen === 'end') endInfo(); return; }
   if (!q) { const i = L.seats.findIndex(x => x.k === 'bot'); if (i < 0 || (G && screen === 'hud')) { if (i < 0) { net.send({ full: 1 }, s); net.kick(s); } return; } q = L.seats[i] = { k: 'p', s, n: 'Gast', c: 0, r: 0, ws: 0 }; Snd.play('emo', .8); }
-  const now = performance.now(); s.echo = d.lt; s.echoAt = now; if (d.me) Object.assign(q, clean(d.me)); if (d.me) q.tp = num(d.me.tp, 0, 999999); if (T.on && q.r && taken(L.seats.indexOf(q))) q.r = 0; if (Array.isArray(d.c)) for (const m of d.c.slice(0, 8)) if (Array.isArray(m) && m[0] > (q.chat || 0)) { q.chat = m[0]; say(L.seats.indexOf(q), m[1], m[2]); } if (d.ws > q.ws) { q.ws = d.ws; if (screen === 'select' && !running()) moveSeat(q, num(d.want, 0, 3)); }
+  const now = performance.now(); s.echo = d.lt; s.echoAt = now; if (d.me) Object.assign(q, clean(d.me)); if (d.me) q.tp = num(d.me.tp, -999999, 999999); if (T.on && q.r && taken(L.seats.indexOf(q))) q.r = 0; if (Array.isArray(d.c)) for (const m of d.c.slice(0, 8)) if (Array.isArray(m) && m[0] > (q.chat || 0)) { q.chat = m[0]; say(L.seats.indexOf(q), m[1], m[2]); } if (d.ws > q.ws) { q.ws = d.ws; if (screen === 'select' && !running()) moveSeat(q, num(d.want, 0, 3)); }
   if (G && Array.isArray(d.q) && d.g === L.gid) { const h = G.g.heroes[q.ix]; if (h) for (const c of d.q.slice(0, 40)) if (Array.isArray(c) && c[0] > h.ack) { h.ack = c[0]; G.g.cmd(q.ix, c); } }
   if (screen === 'select') drawSel(); if (screen === 'end') { endInfo(); if (L.auto) tryStart(); }
 }
@@ -109,18 +139,18 @@ function openLobbyKeep() { L.auto = false; show('select'); drawSel(true); }
 function fromHost(d) {
   if (d.bye) { const inG = G && G.over < 0; drop(); show('menu'); message(inG ? 'Partie beendet' : 'Raum geschlossen', 'Der Gastgeber hat das Spiel verlassen.'); return; }
   if (d.v !== VER) { drop(); show('menu'); message('Verschiedene Versionen', 'Ihr braucht alle Nebelsteg ' + VER + '. Startet beide das Spiel neu, dann lädt es das Update.'); return; }
-  const now = performance.now(); if (d.L && Array.isArray(d.L.s) && [2, 4].includes(d.L.s.length)) { L.view = { m: d.L.m === 2 ? 2 : 1, u: d.L.u === 'nexus' ? 'nexus' : 'schnell', you: num(d.L.you, 0, 3), t: { on: d.L.t && d.L.t.on ? 1 : 0, id: +(d.L.t && d.L.t.id) || 0, s: [0, 1].map(i => num(d.L.t && d.L.t.s && d.L.t.s[i], 0, 3)), x: [0, 1].map(i => ((d.L.t && d.L.t.x && d.L.t.x[i]) || []).slice(0, 10).map(c => num(c, 0, maxC))) }, s: d.L.s.map(s => ({ p: num(s.p, 0, 999999), h: (Array.isArray(s.h) ? s.h : []).slice(0, 5).map(c => num(c, 0, maxC)), k: s.k ? 1 : 0, n: String(s.n || '').slice(0, 14), r: s.r ? 1 : 0, c: num(s.c, -1, maxC), o: s.o ? 1 : 0 })) }; if (screen === 'select') drawSel(); if (screen === 'end') endInfo(); }
+  const now = performance.now(); if (d.L && Array.isArray(d.L.s) && [2, 4].includes(d.L.s.length)) { L.view = { m: d.L.m === 2 ? 2 : 1, u: d.L.u === 'nexus' ? 'nexus' : 'schnell', you: num(d.L.you, 0, 3), t: { on: d.L.t ? num(d.L.t.on, 0, 3) : 0, id: +(d.L.t && d.L.t.id) || 0, s: [0, 1].map(i => num(d.L.t && d.L.t.s && d.L.t.s[i], 0, 3)), x: [0, 1].map(i => ((d.L.t && d.L.t.x && d.L.t.x[i]) || []).slice(0, 10).map(c => num(c, 0, maxC))) }, s: d.L.s.map(s => ({ p: num(s.p, -999999, 999999), h: (Array.isArray(s.h) ? s.h : []).slice(0, 5).map(c => num(c, 0, maxC)), k: s.k ? 1 : 0, n: String(s.n || '').slice(0, 14), r: s.r ? 1 : 0, c: num(s.c, -1, maxC), o: s.o ? 1 : 0 })) }; if (screen === 'select') drawSel(); if (screen === 'end') endInfo(); }
   if (Array.isArray(d.c)) for (const m of d.c.slice(0, 12)) if (Array.isArray(m) && m[0] > (L.seen || 0)) { L.seen = m[0]; chatLine(String(m[1]).slice(0, 14), num(m[2], 0, 1), !!m[3], String(m[4]).slice(0, 120)); }
   if (d.lt) { const r = now - d.lt - (d.h || 0); L.rtt = L.rtt ? L.rtt + (r - L.rtt) * .15 : r; }
-  if (d.g > L.gid && Array.isArray(d.pk) && [2, 4].includes(d.pk.length)) { L.gid = d.g; L.r = 0; begin({ mode: 'guest', picks: d.pk.map(v => num(v, 0, maxC)), names: d.pk.map((_, i) => String(d.nm && d.nm[i] || 'Spieler').slice(0, 14)), tps: d.pk.map((_, i) => d.tp && d.tp[i] != null ? num(d.tp[i], 0, 999999) : null), me: num(d.ix, 0, d.pk.length - 1), rule: d.u === 'nexus' ? 'nexus' : 'schnell' }); }
+  if (d.g > L.gid && Array.isArray(d.pk) && [2, 4].includes(d.pk.length)) { L.gid = d.g; L.r = 0; begin({ mode: 'guest', skins: d.pk.map((_, i) => num(d.sk && d.sk[i], 0, 3)), diff: num(d.df, 0, 2), picks: d.pk.map(v => num(v, 0, maxC)), names: d.pk.map((_, i) => String(d.nm && d.nm[i] || 'Spieler').slice(0, 14)), tps: d.pk.map((_, i) => d.tp && d.tp[i] != null ? num(d.tp[i], -999999, 999999) : null), me: num(d.ix, 0, d.pk.length - 1), rule: d.u === 'nexus' ? 'nexus' : 'schnell' }); }
   if (d.S && G && G.mode === 'guest' && d.g === L.gid && G.buf.push(d.S, now)) { G.obs = obstacles(d.S); G.pred.snap(d.S, G.me, Math.max(0, L.rtt || 60), now, G.obs); G.q = G.q.filter(c => c[0] > d.S.U[G.me].ack); }
 }
 /* Regelmäßig den ganzen Stand senden */
 function tick(force) {
   if (!net) return; const now = performance.now(); if (!force && now - L.sent < (G && G.mode === 'guest' ? 45 : 120)) return; L.sent = now;
-  if (net.isHost) { if (!G) for (const s of net.S.slice()) if (now - s.last > 20000) fromGuest({ bye: 1 }, s); sendAll(); } else net.send({ v: VER, me: { n: myName(), c: cfg.champ, r: L.r, tp: cfg.tp || 0 }, want: L.want, ws: L.ws, g: L.gid, lt: now, q: G ? G.q : undefined, c: L.out.filter(m => now - m[3] < 4000) });
+  if (net.isHost) { if (!G) for (const s of net.S.slice()) if (now - s.last > 20000) fromGuest({ bye: 1 }, s); sendAll(); } else net.send({ v: VER, me: { n: myName(), c: cfg.champ, sk: skinOf(cfg.champ), r: L.r, tp: cfg.tp || 0 }, want: L.want, ws: L.ws, g: L.gid, lt: now, q: G ? G.q : undefined, c: L.out.filter(m => now - m[3] < 4000) });
 }
-function sendAll(S) { const now = performance.now(); for (const q of L.seats) if (q.s) { const m = { v: VER, g: L.gid, lt: q.s.echo, h: now - (q.s.echoAt || now) }; if (!S || S.t % 15 === 0) m.L = viewFor(L.seats.indexOf(q)); { const i = L.seats.indexOf(q), c = L.log.filter(e => now - e.at < 4000 && (e.all || e.team === tmOf(i, L.seats.length))); if (c.length) m.c = c.map(e => [e.id, e.name, e.team, e.all ? 1 : 0, e.text]); } if (L.gid && q.ix != null) { m.pk = L.pk; m.nm = L.nm; m.tp = L.tp; m.ix = q.ix; m.u = G ? G.rule : cfg.rule; } if (S && q.ix != null) m.S = S; net.send(m, q.s); } }
+function sendAll(S) { const now = performance.now(); for (const q of L.seats) if (q.s) { const m = { v: VER, g: L.gid, lt: q.s.echo, h: now - (q.s.echoAt || now) }; if (!S || S.t % 15 === 0) m.L = viewFor(L.seats.indexOf(q)); { const i = L.seats.indexOf(q), c = L.log.filter(e => now - e.at < 4000 && (e.all || e.team === tmOf(i, L.seats.length))); if (c.length) m.c = c.map(e => [e.id, e.name, e.team, e.all ? 1 : 0, e.text]); } if (L.gid && q.ix != null) { m.pk = L.pk; m.sk = L.sk; m.df = cfg.diff; m.nm = L.nm; m.tp = L.tp; m.ix = q.ix; m.u = G ? G.rule : cfg.rule; } if (S && q.ix != null) m.S = S; net.send(m, q.s); } }
 
 /* Lebenszeichen auch dann, wenn das Bild gerade stockt oder das Fenster im Hintergrund ist */
 setInterval(() => { if (net && !G) tick(); }, 500);
@@ -154,22 +184,23 @@ const M = Sim.MAP, STR = []; for (const s of [-1, 1]) STR.push({ x: s * M.t1, z:
 function begin(o) {
   G = Object.assign({ buf: new Buf(), acc: 0, over: -1, q: [], seq: 1, pred: new Pred() }, o); if (o.mode !== 'guest') { G.g = new Sim.Game(o.picks, o.names, 1 + Math.random() * 2e9 | 0, Sim.RULES[o.rule](o.picks.length)); G.bots = {}; for (const i of o.bots) G.bots[i] = new Sim.Bot(G.g, i, cfg.diff); G.buf.push(G.g.snap()); }
   G.n = o.picks.length; G.tm = tmOf(o.me, G.n); G.duo = G.n > 2; G.R = Sim.RULES[o.rule](G.n); G.mate = G.duo ? o.me ^ 1 : -1;
-  closeChat(); hudTp = o.tps || (L.tp = L.on ? L.seats.map(q => q.k === 'bot' ? null : q.k === 'me' ? cfg.tp || 0 : q.tp || 0) : []); ui.names = o.names; ui.aim = null; ui.tgt = 0; ui.peek = null; ui.range = false; view.start(o.picks, o.me); view.zoom = .96; buildHud(); for (const k of ['msg', 'wait', 'set', 'help', 'notes']) $(k).hidden = true; show('hud'); news('Los geht’s', GOAL(o.rule, G.duo ? 2 : 1)); setTimeout(() => { if (G && screen === 'hud' && G.over < 0 && cur && !cur.U[G.me].items.length) $('shop').hidden = false; C.bg = null; }, 900); Snd.play('horn', .8);
+  closeChat(); hudTp = o.tps || (L.tp = L.on ? L.seats.map(q => q.k === 'bot' ? null : q.k === 'me' ? cfg.tp || 0 : q.tp || 0) : []); ui.names = o.names; ui.aim = null; ui.tgt = 0; ui.peek = null; ui.range = false; view.skins = o.skins || []; view.start(o.picks, o.me); view.zoom = .96; buildHud(); for (const k of ['msg', 'wait', 'set', 'help', 'notes']) $(k).hidden = true; show('hud'); news('Los geht’s', GOAL(o.rule, G.duo ? 2 : 1)); setTimeout(() => { if (G && screen === 'hud' && G.over < 0 && cur && !cur.U[G.me].items.length) $('shop').hidden = false; C.bg = null; }, 900); Snd.play('horn', .8);
 }
 function cmd(...a) {
   if (!G || G.over >= 0) return; if (G.mode === 'guest') { const c = [G.seq++, ...a]; G.q.push(c); if (G.q.length > 40) G.q.shift(); G.pred.cmd(c, performance.now()); tick(true); } else G.g.cmd(G.me, [0, ...a]);
 }
 function leave() { drop(); show('menu'); }
 $('e-leave').onclick = leave; $('e-menu').onclick = leave;
-$('e-lobby').onclick = () => { G = null; L.r = 0; if (owner() && T.on && tourDone(T.s)) tourReset(); openLobbyKeep(); net && tick(true); };
+$('e-lobby').onclick = () => { G = null; L.r = 0; if (owner() && T.on && tourDone(T.s, T.b)) tourReset(); openLobbyKeep(); net && tick(true); };
 $('e-again').onclick = () => { if (!L.on) return tryStart(); if (owner()) { if (!tryStart()) { L.auto = true; endInfo(); } } else { L.r = 1; tick(true); endInfo(); } };
-function tourEnd() { const V = now_(), t = V && V.t, on = !!(t && t.on), done = on && tourDone(t.s); $('e-tour').textContent = on && G ? (done ? (t.s[G.tm] >= BEST ? 'Turnier gewonnen' : 'Turnier verloren') : 'Turnierstand') + ' ' + t.s[G.tm] + ' : ' + t.s[1 - G.tm] : ''; $('e-again').hidden = on; const pe = $('e-tp'); pe.innerHTML = '';
-  if (done && G) { const won = t.s[G.tm] >= BEST, lost = t.s[won ? 1 - G.tm : G.tm], humans = V.s.some((s, i) => tmOf(i, V.s.length) !== G.tm && s.k);
-    if (won && humans && cfg.tlast !== t.id) { cfg.tlast = t.id; cfg.tgain = POINTS[lost] || 0; cfg.tp = (cfg.tp || 0) + cfg.tgain; save(); showTp(); net && tick(true); }
-    const up = won && humans && Rank.of(cfg.tp).i > Rank.of(cfg.tp - cfg.tgain).i; pe.innerHTML = (!humans ? '<p>Gegen den Computer gibt es keine Turnierpunkte.</p>' : won ? `<p class="gain">+${cfg.tgain} Turnierpunkte${up ? ' · Aufgestiegen zu ' + Rank.of(cfg.tp).name + '!' : ''}</p>` : '') + Rank.card(cfg.tp || 0); } $('e-lobby').textContent = !on ? 'Lobby' : done ? 'Neues Turnier' : 'Nächstes Spiel wählen'; }
+function tourEnd() { const V = now_(), t = V && V.t, on = !!(t && t.on), done = on && tourDone(t.s, t.on); $('e-tour').textContent = on && G ? (done ? (t.s[G.tm] >= t.on ? 'Turnier gewonnen' : 'Turnier verloren') : 'Turnierstand') + ' ' + t.s[G.tm] + ' : ' + t.s[1 - G.tm] : ''; $('e-again').hidden = on; const pe = $('e-tp'); pe.innerHTML = '';
+  if (done && G) { const won = t.s[G.tm] >= t.on, lost = t.s[won ? 1 - G.tm : G.tm], humans = V.s.some((s, i) => tmOf(i, V.s.length) !== G.tm && s.k);
+    if (humans && cfg.tlast !== t.id) { cfg.tlast = t.id; cfg.tgain = (won ? 1 : -1) * ((POINTS[t.on] || [])[lost] || 0); cfg.tp = (cfg.tp || 0) + cfg.tgain; save(); showTp(); net && tick(true); }
+    const now = Rank.of(cfg.tp), old = Rank.of(cfg.tp - cfg.tgain), moved = humans && now.i !== old.i; pe.innerHTML = (!humans ? '<p>Gegen den Computer gibt es keine Turnierpunkte.</p>' : `<p class="gain">${cfg.tgain > 0 ? '+' : '−'}${Math.abs(cfg.tgain)} Turnierpunkte${moved ? (cfg.tgain > 0 ? ' · Aufgestiegen zu ' + now.name + '!' : now.i === 6 ? ' · Willkommen in der Elohell' : ' · Abgestiegen zu ' + now.name) : ''}</p>`) + Rank.card(cfg.tp || 0); } $('e-lobby').textContent = !on ? 'Lobby' : done ? 'Neues Turnier' : 'Nächstes Spiel wählen'; }
 function endInfo() { tourEnd(); const V = L.on ? now_() : null, w = V ? V.s.filter((s, i) => s.k && !s.o && !s.r && i !== V.you).map(s => s.n) : [], rd = V ? V.s.filter((s, i) => s.k && !s.o && s.r && i !== V.you).map(s => s.n) : []; $('e-again').disabled = L.on && !!(owner() ? L.auto : L.r); $('e-w').textContent = !L.on ? '' : owner() ? (L.auto ? 'Warte auf ' + (w.join(', ') || 'die anderen') + ' …' : rd.length ? rd.join(', ') + (rd.length > 1 ? ' sind' : ' ist') + ' bereit für eine Revanche.' : '') : L.r ? 'Bereit. Der Gastgeber startet die Revanche.' : ''; }
 function finish(S) {
   if (G.mode !== 'guest' && !G.counted && T.on) { G.counted = true; T.s[S.o]++; L.seats.forEach((q, i) => { (q.used = q.used || []).push(L.pk[i]); T.x[tmOf(i, L.seats.length)].push(L.pk[i]); }); }
+  botAward(S);
   if (!G.noted) { G.noted = true; Notes.record(G.picks, G.me, S.o, S.U, i => tmOf(i, G.n), hudTp.some((t, i) => t != null && tmOf(i, G.n) !== G.tm)); }
   const won = S.o === G.tm, t = S.t / 30, w = S.y[0], du = G.duo, foe = G.names[1 - G.me] || ''; $('e-t').textContent = won ? 'Sieg' : 'Niederlage'; $('end').classList.toggle('won', won);
   $('e-s').textContent = ({ blood: won ? 'Erstes Blut: Du hast ' + foe + ' besiegt' : 'Erstes Blut: ' + foe + ' hat dich besiegt', kills: (won ? 'Euer' : 'Das andere') + ' Team hat zuerst ' + G.R.k + ' Kills geschafft', tower: won ? (du ? 'Ihr habt' : 'Du hast') + ' den ersten Turm zerstört' : (du ? 'Euer' : 'Dein') + ' Turm ist als Erster gefallen', cs: (won ? (du ? 'Ihr habt' : 'Du hast') : du ? 'Das andere Team hat' : foe + ' hat') + ' zuerst ' + G.R.c + ' Minions geschafft', nexus: won ? 'Der gegnerische Nexus ist gefallen' : (du ? 'Euer' : 'Dein') + ' Nexus ist gefallen' })[w] + '. Dauer: ' + clock(t) + ' Minuten.';
@@ -290,7 +321,7 @@ addEventListener('wheel', e => { const po = vm ? over() : e.target; if (vm && po
 function amove() { const g = ui.mouse; ui.tgt = 0; cmd('A', r2(g.x), r2(g.z)); view.mark(g.x, g.z, 1); }
 addEventListener('keydown', e => {
   if (e.key === 'F11') { e.preventDefault(); if (!e.repeat) full(); return; } if (e.target.matches('input,select')) return; if (e.key === 'Tab') { e.preventDefault(); if (screen === 'hud' && G && cur && !ui.tab) { ui.tab = true; C.tab = null; tabUi(cur); $('tab').hidden = false; } return; }
-  if (e.key === 'Escape') { if (held != null) { held = null; ui.aim = null; return; } for (const k of ['notes', 'help', 'set', 'shop', 'esc']) if (!$(k).hidden) { $(k).hidden = true; tipHide(); return; } if (screen === 'hud') openEsc(); return; }
+  if (e.key === 'Escape') { if (held != null) { held = null; ui.aim = null; return; } for (const k of ['friends', 'ranks', 'notes', 'help', 'set', 'shop', 'esc']) if (!$(k).hidden) { $(k).hidden = true; tipHide(); return; } if (screen === 'hud') openEsc(); return; }
   if (!live() || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return; const k = e.key.toUpperCase(), s = KEYS.indexOf(k); ui.mouse = view.ground(ui.mx, ui.my);
   if (s >= 0) { const A = Sim.abil(G.picks[G.me], s); if (A.k === 'self' || cfg.qc[s]) cast(s, ui.mouse.x, ui.mouse.z); else { held = s; ui.aim = s; } } else if (k === 'A') { amove(); } else if (k === 'S') { ui.tgt = G.tgt = 0; cmd('s'); } else if (k === 'C') ui.range = true; else if (k === 'P' || k === 'B') toggleShop(); else if (k === 'G') drink(); else if (k === 'Z' || k === 'Y') { view.lock = !view.lock; hint(view.lock ? 'Kamera folgt dir' : 'Kamera frei: Maus an den Rand oder Minimap anklicken'); } else if (k === ' ') { ui.space = true; e.preventDefault(); } else if (k >= '1' && k <= '4') cmd('emo', k - 1);
 });
@@ -319,6 +350,9 @@ function frame(now) {
   calm = dt > .019 ? 0 : calm + dt; if (calm > 20 && view.scale < [.6, .8, 1][view.quality] && !raised) { raised = true; calm = 0; view.scale = Math.min([.6, .8, 1][view.quality], view.scale / .85); view.resize(); }
   slow = slow * .97 + (dt > .024 ? 1 : 0) * .03; if (slow > .75 && view.scale <= .6 && !view.noPost && !window.__test) { view.noPost = true; slow = .2; } if (slow > .75 && view.scale > .55 && document.hasFocus() && !window.__test) { view.scale *= .85; view.resize(); slow = .2; }
 }
+Friends.init({ cfg, save, faces, esc, skins: SKINS,
+  profile: () => ({ n: myName(), tp: cfg.tp || 0, bp: cfg.bp || 0, bw: cfg.bw || 0, bl: cfg.bl || 0, c: cfg.champ, sk: skinOf(cfg.champ), st: screen === 'hud' || screen === 'end' ? 'game' : screen === 'select' ? 'lobby' : 'menu', room: screen === 'select' && L.on && net && net.isHost && net.code ? net.code : '' }),
+  join: c => { if (G && screen === 'hud') return; $('code').value = c; $('f-join').requestSubmit(); } });
 window.NB = { get G() { return G; }, get cur() { return cur; }, view, L, cmd, cast, begin, tryStart, finish, ui, get net() { return net; } };
 show('menu'); requestAnimationFrame(t => { prev = t; frame(t); $('load').style.opacity = 0; setTimeout(() => $('load').remove(), 600); });
 }
