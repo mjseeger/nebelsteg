@@ -2,6 +2,7 @@
 /* Notizen im Hauptmenü: Patchnotes, eigene Statistik und die Stärke der Champions aus Computerpartien */
 (function () {
 const PATCH = [
+  ['1.26', '25.12.2026', ['Strg + 3: Dein Champion tanzt. Die anderen im Match sehen es auch.']],
   ['1.24', '24.12.2026', ['Turniere heißen jetzt Ranked, Ranked Best of 3 und Ranked Best of 5, die Punkte RP.', 'Gegen Computergegner wird dein Bot-Rang angezeigt.', 'Im Ranked spielen Computergegner immer auf Schwer.', 'Behoben: Pips Mini-Geschütz sieht wieder wie ein Geschütz aus und nicht wie ein Minion.', 'Alle Skins außer Standard schaltest du über Ränge frei: Frost (Bot-Rang Tüftler), Schatten (Ranked-Rang Tau), Gold (Bot-Rang Schraubenbrecher).']],
   ['1.23', '24.12.2026', ['Bot-Rang: Punkte für Siege gegen schwere Computergegner, mit eigener Rangliste.', 'Erste Skins für alle Champions: Frost, Schatten und Gold (ab 100 Bot-Punkten).', 'Freundesliste: Freundescode, online oder offline, Profile und direkt dem Raum beitreten.']],
   ['1.22', '23.12.2026', ['Klick auf deinen Rang zeigt alle Ränge und wo du stehst.', 'Verlorene Turniere gegen Menschen kosten jetzt Punkte. Unter 0 bist du in der Elohell.', 'Turniere jetzt auch als Bo1 und Bo3.', 'Nox: Der Schattendolch macht Flächenschaden.']],
