@@ -1,4 +1,5 @@
 /* Champions mit Skelett und fertigen Bewegungen aus Meshy (fig/<name>_anim.js). In der Auswahl mit V umschalten. */
+const easeOut = x => 1 - Math.pow(1 - Math.max(0, Math.min(1, x)), 3);
 (function () {
   if (!window.ANIM) return;
   const F = (s, T = Float32Array) => new T(Uint8Array.from(atob(s), c => c.charCodeAt(0)).buffer), cache = {};
@@ -131,7 +132,7 @@
     a.hit = to(a.hit, hitting ? 1 : 0, hitting ? 28 : 9); a.run = to(a.run, moving ? 1 : 0, 10); a.ph = (a.ph + dt * Math.max(.5, Math.min(1.3, sp / 4.6))) % a.dur;
     a.act.Running.time = a.ph; a.act.Running.setEffectiveWeight(a.run * (1 - a.hit));
     const S = a.act.Attack;
-    if (hitting) S.time = o.spin ? a.peak : Math.max(0, at < .19 ? a.peak - .45 + at / .19 * .45 : a.peak + Math.min(1, (at - .19) / .36) * a.after);
+    if (hitting) S.time = o.spin ? a.peak : Math.max(0, at < .19 ? a.peak - .45 + easeOut(at / .19) * .45 : a.peak + easeOut((at - .19) / .36) * a.after);
     else if (a.hit < .02) S.time = .03 + (Math.sin(t * 1.8) + 1) * .06;
     /* Im Stehen nur zum Teil: der Rest ist die aufrechte Ausgangshaltung */
     S.setEffectiveWeight((1 - a.run * (1 - a.hit)) * (1 - .45 * (1 - a.hit) * (1 - a.run)));
@@ -143,7 +144,7 @@
   Fig.poseMinionAnim = function (m, t) {
     const a = m.f.anim, at = m.at ?? 9, hit = at < .5 ? 1 : Math.max(0, 1 - (at - .5) / .15), run = m.wk * (1 - hit), S = a.act.Attack;
     a.act.Running.time = (m.ph / 6.2832 * a.dur) % a.dur; a.act.Running.setEffectiveWeight(run);
-    if (hit > 0) S.time = Math.max(0, at < .16 ? a.peak - .4 + at / .16 * .4 : a.peak + Math.min(1, (at - .16) / .34) * a.after);
+    if (hit > 0) S.time = Math.max(0, at < .16 ? a.peak - .4 + easeOut(at / .16) * .4 : a.peak + easeOut((at - .16) / .34) * a.after);
     else S.time = .03 + (Math.sin(t * 1.8 + m.id) + 1) * .06;
     S.setEffectiveWeight((1 - run) * (1 - .45 * (1 - hit) * (1 - run))); a.mixer.update(0);
   };
