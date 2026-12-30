@@ -2,6 +2,7 @@
 /* Notizen im Hauptmenü: Patchnotes, eigene Statistik und die Stärke der Champions aus Computerpartien */
 (function () {
 const PATCH = [
+  ['1.29', '30.12.2026', ['Die dunklen Konturen um die Champions sind weg.', 'Unten steht immer der empfohlene Gegenstand, ein Klick kauft ihn.', 'Reicht das Gold nicht für einen ganzen Gegenstand, kauft der Klick die Teile.', 'Betäubung, Stille, Festhalten, Verlangsamung und Co. stehen mit Restzeit über dem Kopf.']],
   ['1.28', '30.12.2026', ['Fähigkeiten mit Vorbereitungszeit zeigen jetzt an, wohin sie gehen (auch die der Gegner).', 'Geschosse mit hellem Kern und farbigem Glow, Ring beim Treffer, Flächen füllen sich sichtbar bis zum Einschlag.', 'Champions mit dunkler Kontur, eigenen Proportionen und leichtem Wippen im Stand.']],
   ['1.27', '29.12.2026', ['Mehr Wucht: Angriffe schnellen mit easeOutCubic vor, Klingen ziehen einen Schweif, Funken bei Treffern.', 'Dashes strecken und stauchen den Champion.', 'Beim Champion-Kill steht das Bild 70 ms und wackelt (Wackeln in den Einstellungen abschaltbar).', 'Champions und Minions drehen sich weicher.']],
   ['1.26', '25.12.2026', ['Strg + 3: Dein Champion tanzt. Die anderen im Match sehen es auch.']],

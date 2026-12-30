@@ -97,8 +97,6 @@ const easeOut = x => 1 - Math.pow(1 - Math.max(0, Math.min(1, x)), 3);
     A.nodes.forEach((q, i) => { if (!A.mesh.includes(i)) (q[1] >= 0 ? N[q[1]] : inner).add(N[i]); });
     const mesh = new THREE.SkinnedMesh(g, mat); inner.add(mesh); root.add(inner); root.updateMatrixWorld(true);
     mesh.bind(new THREE.Skeleton(A.joints.map(i => N[i]), A.joints.map((_, i) => new THREE.Matrix4().fromArray(ibm, i * 16))), new THREE.Matrix4()); mesh.castShadow = true; mesh.receiveShadow = !!o.recv; mesh.frustumCulled = false;
-    /* dicke dunkle Kontur nur für Champions: Rückseiten des Netzes, ein Stück nach außen gezogen */
-    let outline = null; if (!n.startsWith('min')) { const om = new THREE.MeshBasicMaterial({ color: '#160a14', side: THREE.BackSide, fog: false }), w = { value: .032 / k }; om.onBeforeCompile = s => { s.uniforms.olw = w; s.vertexShader = 'uniform float olw;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed += normalize(normal) * olw;'); }; outline = new THREE.SkinnedMesh(g, om); outline.bind(mesh.skeleton, new THREE.Matrix4()); outline.frustumCulled = false; inner.add(outline); }
     /* Waffen der bisherigen Figur an die Handknochen hängen (noch in der Bindepose, ohne Drehung des Modells) */
     const more = [], holds = [], V = a => new THREE.Vector3(...a), att = this.data[n].att || [], hands = {};
     if (!n.startsWith('min')) for (const side of ['Left', 'Right']) {
@@ -125,7 +123,7 @@ const easeOut = x => 1 - Math.pow(1 - Math.max(0, Math.min(1, x)), 3);
     inner.rotation.y = Math.PI / 2; inner.scale.setScalar(k);
     const mixer = new THREE.AnimationMixer(inner), act = {}; for (const c in clips) { act[c] = mixer.clipAction(clips[c]); act[c].play(); act[c].setEffectiveWeight(0); }
     root.scale.setScalar(o.sc || 1);
-    return { root, mesh, outline, mat, more, j: {}, sc: o.sc || 1, anim: { hold: holds, mixer, act, peak: A.peak.best, after: A.peak.best > .8 && n !== 'bjarne' ? .2 : .45, dur: A.clips.Running.d, run: 0, hit: 0, ph: 0 } };
+    return { root, mesh, mat, more, j: {}, sc: o.sc || 1, anim: { hold: holds, mixer, act, peak: A.peak.best, after: A.peak.best > .8 && n !== 'bjarne' ? .2 : .45, dur: A.clips.Running.d, run: 0, hit: 0, ph: 0 } };
   };
   /* Stehen: Anfang des Angriffsclips. Angriff: Ausschnitt um den schnellsten Punkt der Hand; bei at = .19 trifft er. */
   Fig.poseAnim = function (m, dt, o, t) {

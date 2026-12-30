@@ -22,7 +22,22 @@
     /* Atmen und leichtes Wippen im Stand */
     const idle = !(u.f & 1) && !(u.f & 8192) && !(u.f & 131072) && (m.v || 0) < .6; m.idle = (m.idle || 0) + ((idle ? 1 : 0) - (m.idle || 0)) * (1 - Math.exp(-dt * 7));
     const q = Math.sin(this.time * 2.6 + i * 1.7); m.root.position.y += m.idle * .045 * (1 + q); m.root.scale.y *= 1 + m.idle * .014 * q;
-    if (m.outline) m.outline.visible = m.vis > .97;
+  };
+
+  /* Kontrolleffekte über dem Kopf: Name, Restzeit und schrumpfende Leiste */
+  const CC = [['Hochgeschleudert', '#ffb05a'], ['Schläft', '#c8a8ff'], ['Betäubt', '#ffd95e'], ['Festgehalten', '#8fe07a'], ['Stumm', '#ff8ac0'], ['Verlangsamt', '#8fd0ff']];
+  V.ccBars = function (u, i, x, y, z) {
+    const m = this.heroes[i], c = this.cx, M = m.ccMax = m.ccMax || []; let n = 0;
+    (u.cc || []).forEach((t, k) => {
+      if (!(t > 0)) { M[k] = 0; return; }
+      const v = t / 10; if (!(M[k] >= v)) M[k] = v;
+      if (k === 2 && (u.cc[0] > 0 || u.cc[1] > 0) || n > 2) return;   // Betäubung steckt schon in Hochschleudern und Schlaf
+      const w = 112 * z, h = 19 * z, X = x - w / 2, Y = y - n * 25 * z - h / 2; n++;
+      c.fillStyle = 'rgba(22,11,24,.9)'; c.beginPath(); c.roundRect(X - 2, Y - 2, w + 4, h + 4, 6 * z); c.fill();
+      c.fillStyle = CC[k][1]; c.beginPath(); c.roundRect(X, Y + h - 5 * z, Math.max(2, w * Math.min(1, v / M[k])), 5 * z, 2 * z); c.fill();
+      c.font = `800 ${13 * z}px "Alegreya Sans",sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(CC[k][0] + ' ' + v.toFixed(1).replace('.', ',') + ' s', x, Y + 7.5 * z);
+    });
+    return n;
   };
 
   V.vfxTick = function (S) {
