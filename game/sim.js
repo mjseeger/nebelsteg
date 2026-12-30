@@ -451,7 +451,7 @@ class Game {
     if (A.k !== 'self' && d > .05) u.face = Math.atan2(z - u.z, x - u.x);
     u.mp -= A.cost ? A.cost(this, u) : A.mp; u.cd[s] = A.cd * (s < 4 ? 100 / (100 + u.haste) * (1 - .018 * (u.lvl - 1)) : 1) * (u.c === 12 && s === 0 && this.t < u.qbT ? .5 : 1); u.an = [2 + s, this.tick]; u.wind = 0;
     if (s < 4 && u.invT > this.t && !(u.c === 3 && s === 2)) u.invT = 0;
-    this.ev.push([this.evId++, 'c', u.id, s, 0, 0, this.tick]);
+    this.ev.push([this.evId++, 'c', u.id, s, Math.round(x * 100) || 0, Math.round(z * 100) || 0, this.tick]);
     if (s < 4 && u.uq.spell && this.t > (u.bladeCd || 0)) { u.bladeCd = this.t + 4; u.blade = this.t + 5; }
     if (s < 4 && u.c === 11) { u.msh = Math.max(u.msh || 0, val(CH[11].p[2][0], u)); u.mshT = this.t + 3; }
     if (u.c === 8 && s < 4) { u.heat = u.crT > this.t ? Math.min(3, u.heat + 1) : 1; u.crT = this.t + 5; }

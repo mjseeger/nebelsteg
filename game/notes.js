@@ -2,6 +2,7 @@
 /* Notizen im Hauptmenü: Patchnotes, eigene Statistik und die Stärke der Champions aus Computerpartien */
 (function () {
 const PATCH = [
+  ['1.28', '30.12.2026', ['Fähigkeiten mit Vorbereitungszeit zeigen jetzt an, wohin sie gehen (auch die der Gegner).', 'Geschosse mit hellem Kern und farbigem Glow, Ring beim Treffer, Flächen füllen sich sichtbar bis zum Einschlag.', 'Champions mit dunkler Kontur, eigenen Proportionen und leichtem Wippen im Stand.']],
   ['1.27', '29.12.2026', ['Mehr Wucht: Angriffe schnellen mit easeOutCubic vor, Klingen ziehen einen Schweif, Funken bei Treffern.', 'Dashes strecken und stauchen den Champion.', 'Beim Champion-Kill steht das Bild 70 ms und wackelt (Wackeln in den Einstellungen abschaltbar).', 'Champions und Minions drehen sich weicher.']],
   ['1.26', '25.12.2026', ['Strg + 3: Dein Champion tanzt. Die anderen im Match sehen es auch.']],
   ['1.24', '24.12.2026', ['Turniere heißen jetzt Ranked, Ranked Best of 3 und Ranked Best of 5, die Punkte RP.', 'Gegen Computergegner wird dein Bot-Rang angezeigt.', 'Im Ranked spielen Computergegner immer auf Schwer.', 'Behoben: Pips Mini-Geschütz sieht wieder wie ein Geschütz aus und nicht wie ein Minion.', 'Alle Skins außer Standard schaltest du über Ränge frei: Frost (Bot-Rang Tüftler), Schatten (Ranked-Rang Tau), Gold (Bot-Rang Schraubenbrecher).']],
