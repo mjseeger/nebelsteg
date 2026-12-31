@@ -71,50 +71,50 @@ const lv = (b, p, l) => b + p * (l - 1);
 const val = (q, u) => { let a = lv(q[2], q[3], u.lvl); for (const k in q[4]) a += q[4][k] * u[k]; return a; }, X = (A, u, i) => val(A.v[i], u);
 const CH = [
   { n: 'Brakk', t: 'der Felswächter', role: 'Tank, Nahkampf', diff: 1, melee: 1, color: '#d98a4b',
-    s: { hp: [615, 110], ad: [55, 3.9], ar: [33, 5.2], mr: [34, 2], as: [.64, .02], ms: 4.05, range: 1.5, mp: [300, 45], reg: 3 }, start: 2, build: [25, 21, 22, 16, 23, 21],
-    p: ['Felsenhaut', 'Nach 8 Sekunden ohne Schaden bildet sich ein Schild.', [['Schild', 's', 0, 0, { maxhp: .08 }]], ''],
+    s: { hp: [635, 115], ad: [57, 4], ar: [33, 5.2], mr: [34, 2], as: [.64, .02], ms: 4.05, range: 1.5, mp: [300, 45], reg: 3 }, start: 2, build: [25, 21, 22, 16, 23, 21],
+    p: ['Felsenhaut', 'Nach 8 Sekunden ohne Schaden bildet sich ein Schild.', [['Schild', 's', 0, 0, { maxhp: .1 }]], ''],
     a: [
-      { n: 'Kettengriff', d: 'Wirft eine Kette. Der erste getroffene Gegner wird zu dir gezogen.', v: [['Schaden', 'm', 75, 18, { ap: .6 }]], x: 'Betäubt 0,55 Sekunden.', cd: 12, mp: 50, r: 9.5, w: .6, k: 'line', ct: .22, ai: 'hook',
-        fire(g, u, x, z) { g.shot(u, 6, x, z, { sp: 17, range: 9.5, w: .6, dmg: X(this, u, 0), mt: 1, hit: t => { if (t.type === 'str') return; g.stun(t, .55); const a = Math.atan2(t.z - u.z, t.x - u.x); g.dash(t, u.x + Math.cos(a) * 1.7, u.z + Math.sin(a) * 1.7, 20, 1); } }); } },
+      { n: 'Kettengriff', d: 'Wirft eine Kette. Der erste getroffene Gegner wird zu dir gezogen. Triffst du einen Champion, ist Erschütterung sofort wieder bereit.', v: [['Schaden', 'm', 75, 18, { ap: .6 }]], x: 'Betäubt 0,55 Sekunden.', cd: 12, mp: 50, r: 9.5, w: .6, k: 'line', ct: .22, ai: 'hook',
+        fire(g, u, x, z) { g.shot(u, 6, x, z, { sp: 17, range: 9.5, w: .6, dmg: X(this, u, 0), mt: 1, hit: t => { if (t.type === 'str') return; g.stun(t, .55); if (t.type === 'hero') u.cd[2] = 0; const a = Math.atan2(t.z - u.z, t.x - u.x); g.dash(t, u.x + Math.cos(a) * 1.7, u.z + Math.sin(a) * 1.7, 20, 1); } }); } },
       { n: 'Steinpanzer', d: 'Du erhältst einen Schild und läufst kurz schneller.', v: [['Schild', 's', 55, 16, { maxhp: .05, ap: .4 }]], x: 'Schild hält 3 Sekunden, 28 % Lauftempo für 2,2 Sekunden.', cd: 13, mp: 50, r: 0, w: 1.4, k: 'self', ct: 0, ai: 'shield',
         fire(g, u) { g.shield(u, X(this, u, 0), 3); u.hasteT = g.t + 2.2; u.hasteA = .28; u.wT = g.t + 3; } },
-      { n: 'Erschütterung', d: 'Schlägt auf den Boden: Schaden rundum und starke Verlangsamung.', v: [['Schaden', 'm', 44, 13, { ad: .38, ap: .5 }]], x: 'Verlangsamt um 35 % für 1,4 Sekunden.', cd: 7, mp: 45, r: 0, w: 3.5, k: 'self', ct: .18, ai: 'near',
-        fire(g, u) { g.fx('slam', u.x, u.z, 3.5); g.area(u, u.x, u.z, 3.5, X(this, u, 0), 1, t => g.slow(t, .35, 1.4)); } },
+      { n: 'Erschütterung', d: 'Schlägt auf den Boden: Schaden rundum und starke Verlangsamung. Während Steinpanzer wirkt, schleudert sie zusätzlich hoch.', v: [['Schaden', 'm', 48, 14, { ad: .4, ap: .5, maxhp: .015 }]], x: 'Verlangsamt um 35 % für 1,4 Sekunden. Mit Steinpanzer: 0,5 Sekunden in der Luft.', cd: 7, mp: 45, r: 0, w: 3.5, k: 'self', ct: .18, ai: 'near',
+        fire(g, u) { g.fx('slam', u.x, u.z, 3.5); g.area(u, u.x, u.z, 3.5, X(this, u, 0), 1, t => { g.slow(t, .35, 1.4); if (u.wT > g.t) g.stun(t, .5, 1); }); } },
       { n: 'Bergsturz', d: 'Springt ins Zielgebiet und schleudert alle Gegner dort in die Luft.', v: [['Schaden', 'm', 150, 34, { ap: .7, maxhp: .04 }]], x: 'Schleudert 1 Sekunde hoch.', cd: 70, mp: 100, r: 9, w: 3.2, k: 'circle', ct: .15, ai: 'ult',
         fire(g, u, x, z) { const d = Math.max(.3, D(x - u.x, z - u.z) / 15); g.zone(u, 5, x, z, 3.2, d, 0); g.dash(u, x, z, 15, 2, () => { g.fx('quake', u.x, u.z, 3.2); g.area(u, u.x, u.z, 3.2, X(this, u, 0), 1, t => g.stun(t, 1, 1)); }); } }
     ] },
   { n: 'Fenna', t: 'die Windläuferin', role: 'Schützin, Fernkampf', diff: 1, color: '#3a96a0',
-    s: { hp: [590, 90], ad: [63, 3.3], ar: [26, 3.8], mr: [30, 1], as: [.7, .03], ms: 4.15, range: 6, mp: [300, 40], reg: 3 }, proj: 3, start: 0, build: [25, 33, 14, 28, 15, 13],
-    p: ['Vierter Pfeil', 'Jeder vierte Angriff trifft 60 % härter.', [], ''],
+    s: { hp: [555, 84], ad: [59, 3], ar: [26, 3.8], mr: [30, 1], as: [.7, .03], ms: 4.15, range: 6, mp: [300, 40], reg: 3 }, proj: 3, start: 0, build: [25, 33, 14, 28, 15, 13],
+    p: ['Vierter Pfeil', 'Jeder vierte Angriff trifft 60 % härter. Böensprung lädt ihn sofort.', [], ''],
     a: [
-      { n: 'Splitterpfeil', d: 'Durchbohrt alle Gegner in einer Linie.', v: [['Schaden', 'p', 50, 15, { ad: .95 }]], x: 'Jeder weitere Gegner nimmt 15 % weniger.', cd: 7, mp: 45, r: 10.5, w: .55, k: 'line', pc: 1, ct: .22, ai: 'poke',
-        fire(g, u, x, z) { g.shot(u, 7, x, z, { sp: 21, range: 10.5, w: .55, pierce: 1, dmg: X(this, u, 0), mt: 0 }); } },
+      { n: 'Splitterpfeil', d: 'Durchbohrt alle Gegner in einer Linie. Triffst du einen Champion, lädt Böensprung schneller.', v: [['Schaden', 'p', 48, 14, { ad: .85 }]], x: 'Jeder weitere Gegner nimmt 15 % weniger. Böensprung lädt 2 Sekunden schneller.', cd: 7, mp: 45, r: 10.5, w: .55, k: 'line', pc: 1, ct: .22, ai: 'poke',
+        fire(g, u, x, z) { g.shot(u, 7, x, z, { sp: 21, range: 10.5, w: .55, pierce: 1, dmg: X(this, u, 0), mt: 0, hit: t => { if (t.type === 'hero') u.cd[2] = Math.max(0, u.cd[2] - 2); } }); } },
       { n: 'Windlauf', d: 'Vier Sekunden lang schneller schießen und laufen.', x: '45 % Angriffstempo und 20 % Lauftempo für 4 Sekunden.', cd: 14, mp: 50, r: 0, w: 1.4, k: 'self', ct: 0, ai: 'buff',
         fire(g, u) { u.asT = g.t + 4; u.asA = .45; u.hasteT = g.t + 4; u.hasteA = .2; u.wT = g.t + 4; } },
-      { n: 'Böensprung', d: 'Springt zum Mauszeiger. Der nächste Angriff trifft härter und verlangsamt.', v: [['Zusatzschaden', 'p', 28, 8, {}]], x: 'Verlangsamt um 35 % für 1,5 Sekunden.', cd: 13, mp: 45, r: 4.2, w: .7, k: 'dash', ct: 0, ai: 'escape',
-        fire(g, u, x, z) { g.fx('gust', u.x, u.z, 1.2); g.dash(u, x, z, 17, 0); u.emp = 1; u.empS = g.tag; u.empT = g.t + 5; u.atkCd = Math.min(u.atkCd, .1); } },
-      { n: 'Sturmpfeil', d: 'Fliegt über die ganze Karte und betäubt den ersten Champion. Weiter Flug betäubt länger.', v: [['Schaden', 'm', 190, 42, { ad: .9 }]], x: 'Betäubt 0,8 bis 2,2 Sekunden.', cd: 70, mp: 100, r: 100, w: 1.1, k: 'line', pc: 1, ct: .35, ai: 'ult',
-        fire(g, u, x, z) { const sx = u.x, sz = u.z; g.shot(u, 8, x, z, { sp: 19, range: 100, w: 1.1, heroOnly: 1, dmg: X(this, u, 0), mt: 1, hit: t => { g.fx('storm', t.x, t.z, 2.6); g.stun(t, clamp(D(t.x - sx, t.z - sz) / 14, .8, 2.2)); } }); } }
+      { n: 'Böensprung', d: 'Springt zum Mauszeiger. Der nächste Angriff ist ein Vierter Pfeil, trifft härter und verlangsamt.', v: [['Zusatzschaden', 'p', 15, 5, {}]], x: 'Verlangsamt um 35 % für 1,5 Sekunden.', cd: 13, mp: 45, r: 4.2, w: .7, k: 'dash', ct: 0, ai: 'escape',
+        fire(g, u, x, z) { g.fx('gust', u.x, u.z, 1.2); g.dash(u, x, z, 17, 0); u.hits = 3; u.emp = 1; u.empS = g.tag; u.empT = g.t + 5; u.atkCd = Math.min(u.atkCd, .1); } },
+      { n: 'Sturmpfeil', d: 'Fliegt über die ganze Karte und betäubt den ersten Champion. Weiter Flug betäubt länger.', v: [['Schaden', 'm', 190, 42, { ad: .9 }]], x: 'Betäubt 0,8 bis 1,8 Sekunden.', cd: 70, mp: 100, r: 100, w: 1.1, k: 'line', pc: 1, ct: .35, ai: 'ult',
+        fire(g, u, x, z) { const sx = u.x, sz = u.z; g.shot(u, 8, x, z, { sp: 19, range: 100, w: 1.1, heroOnly: 1, dmg: X(this, u, 0), mt: 1, hit: t => { g.fx('storm', t.x, t.z, 2.6); g.stun(t, clamp(D(t.x - sx, t.z - sz) / 14, .8, 1.8)); } }); } }
     ] },
   { n: 'Ignara', t: 'die Glutruferin', role: 'Magierin, Fernkampf', diff: 2, color: '#f2663b',
-    s: { hp: [695, 84], ad: [60, 2.8], ar: [31, 3.5], mr: [30, 1], as: [.62, .015], ms: 4.05, range: 5.6, mp: [420, 60], reg: 6 }, proj: 4, start: 1, build: [18, 35, 19, 29, 31, 22],
+    s: { hp: [675, 81], ad: [59, 2.7], ar: [31, 3.5], mr: [30, 1], as: [.62, .015], ms: 4.05, range: 5.6, mp: [420, 60], reg: 6 }, proj: 4, start: 1, build: [18, 35, 19, 29, 31, 22],
     p: ['Nachbrennen', 'Fähigkeiten setzen Champions 3 Sekunden in Brand.', [], 'Der Brand macht über 3 Sekunden 2,75 % des maximalen Lebens als Magieschaden, dazu 7,5 + 2,5 pro Stufe + 7,5 % Magie.'],
     a: [
-      { n: 'Glutkugel', d: 'Explodiert beim ersten Treffer und verletzt alle in der Nähe.', v: [['Schaden', 'm', 103, 20, { ap: .7 }]], cd: 5, mp: 45, r: 9, w: .6, k: 'line', ct: .22, ai: 'poke',
+      { n: 'Glutkugel', d: 'Explodiert beim ersten Treffer und verletzt alle in der Nähe.', v: [['Schaden', 'm', 100, 20, { ap: .69 }]], cd: 5, mp: 45, r: 9, w: .6, k: 'line', ct: .22, ai: 'poke',
         fire(g, u, x, z) { g.shot(u, 9, x, z, { sp: 15, range: 9, w: .6, boom: 1.8, bfx: 'fire', dmg: X(this, u, 0), mt: 1, hit: t => g.burn(u, t) }); } },
-      { n: 'Flammensäule', d: 'Nach kurzer Verzögerung schießt im Zielkreis Feuer aus dem Boden.', v: [['Schaden', 'm', 110, 22, { ap: .74 }]], cd: 9, mp: 65, r: 8, w: 2.2, k: 'circle', ct: .2, ai: 'poke',
-        fire(g, u, x, z) { g.zone(u, 1, x, z, 2.2, .65, 0, { end: o => { g.fx('pillar', x, z, 2.2); g.area(u, x, z, 2.2, X(this, u, 0), 1, t => g.burn(u, t)); } }); } },
-      { n: 'Glutfessel', d: 'Hält den ersten getroffenen Gegner am Boden fest.', v: [['Schaden', 'm', 55, 15, { ap: .4 }]], x: 'Hält 1,4 Sekunden fest.', cd: 12, mp: 60, r: 8.5, w: .65, k: 'line', ct: .22, ai: 'cc',
-        fire(g, u, x, z) { g.shot(u, 10, x, z, { sp: 13.5, range: 8.5, w: .65, dmg: X(this, u, 0), mt: 1, hit: t => { g.root(t, 1.4); g.burn(u, t); } }); } },
+      { n: 'Flammensäule', d: 'Nach kurzer Verzögerung schießt im Zielkreis Feuer aus dem Boden. Brennende Champions trifft sie härter.', v: [['Schaden', 'm', 104, 21, { ap: .7 }]], x: 'Brennende Champions nehmen 30 % mehr und werden 1 Sekunde um 40 % verlangsamt.', cd: 9, mp: 65, r: 8, w: 2.2, k: 'circle', ct: .2, ai: 'poke',
+        fire(g, u, x, z) { g.zone(u, 1, x, z, 2.2, .65, 0, { end: o => { g.fx('pillar', x, z, 2.2); g.area(u, x, z, 2.2, X(this, u, 0), 1, t => { if (t.type === 'hero' && t.burnT > g.t) { g.slow(t, .4, 1); g.dmg(u, t, .3 * X(this, u, 0), 1); } if (!t.dead) g.burn(u, t); }); } }); } },
+      { n: 'Glutfessel', d: 'Hält den ersten getroffenen Gegner am Boden fest.', v: [['Schaden', 'm', 55, 15, { ap: .4 }]], x: 'Hält 1,25 Sekunden fest.', cd: 12, mp: 60, r: 8.5, w: .65, k: 'line', ct: .22, ai: 'cc',
+        fire(g, u, x, z) { g.shot(u, 10, x, z, { sp: 13.5, range: 8.5, w: .65, dmg: X(this, u, 0), mt: 1, hit: t => { g.root(t, 1.25); g.burn(u, t); } }); } },
       { n: 'Meteor', d: 'Ruft einen Meteor herab. Der Boden brennt danach weiter.', v: [['Einschlag', 'm', 215, 38, { ap: .85 }], ['Brennender Boden, je halbe Sekunde', 'm', 16, 4, { ap: .08 }]], x: 'Verlangsamt um 35 % für 1,5 Sekunden. Der Boden brennt 3 Sekunden.', cd: 75, mp: 100, r: 11, w: 3.6, k: 'circle', ct: .3, ai: 'ult',
         fire(g, u, x, z) { g.zone(u, 2, x, z, 3.6, 1.05, 0, { end: () => { g.fx('meteor', x, z, 3.6); g.area(u, x, z, 3.6, X(this, u, 0), 1, t => { g.burn(u, t); g.slow(t, .35, 1.5); }); g.zone(u, 6, x, z, 3.2, 0, 3, { tick: .5, on: () => g.area(u, x, z, 3.2, X(this, u, 1), 1) }); } }); } }
     ] },
   { n: 'Nox', t: 'die Nachtklinge', role: 'Assassine, Nahkampf', diff: 3, melee: 1, color: '#9a6bd6',
-    s: { hp: [630, 122], ad: [61, 5.2], ar: [30, 5.8], mr: [31, 3.4], as: [.7, .03], ms: 4.35, range: 1.5, mp: [300, 40], reg: 3.4 }, start: 0, build: [25, 30, 32, 28, 13, 22],
-    p: ['Blutspur', 'Angriffe gegen Champions unter 40 % Leben treffen 30 % härter.', [], ''],
+    s: { hp: [645, 125], ad: [62, 5.3], ar: [30, 5.8], mr: [31, 3.4], as: [.7, .03], ms: 4.35, range: 1.5, mp: [300, 40], reg: 3.4 }, start: 0, build: [25, 30, 32, 28, 13, 22],
+    p: ['Blutspur', 'Angriffe in den Rücken eines Champions treffen härter, ebenso Angriffe gegen Champions unter 40 % Leben. Bist du an einem Kill beteiligt, ist Schattenschritt sofort bereit und Todesurteil lädt schneller.', [], 'In den Rücken 20 % mehr, unter 40 % Leben 25 % mehr. Ein Kill halbiert die restliche Abklingzeit von Todesurteil.'],
     a: [
-      { n: 'Schattendolch', d: 'Wirft einen großen Dolch, der beim ersten Treffer zerbirst und alle in der Nähe verletzt und stark verlangsamt.', v: [['Schaden', 'p', 72, 20, { ad: 1 }]], x: 'Verlangsamt um 45 % für 1,5 Sekunden.', cd: 6, mp: 35, r: 8.5, w: .95, k: 'line', ct: .15, ai: 'poke',
-        fire(g, u, x, z) { g.shot(u, 11, x, z, { sp: 20, range: 8.5, w: .95, dmg: X(this, u, 0), mt: 0, boom: 2.1, bfx: 'shade', hit: t => g.slow(t, .45, 1.5) }); } },
+      { n: 'Schattendolch', d: 'Wirft einen großen Dolch, der beim ersten Treffer zerbirst und alle in der Nähe verletzt und verlangsamt.', v: [['Schaden', 'p', 72, 20, { ad: 1 }]], x: 'Verlangsamt um 35 % für 1,5 Sekunden.', cd: 6, mp: 35, r: 8.5, w: .95, k: 'line', ct: .15, ai: 'poke',
+        fire(g, u, x, z) { g.shot(u, 11, x, z, { sp: 20, range: 8.5, w: .95, dmg: X(this, u, 0), mt: 0, boom: 2.1, bfx: 'shade', hit: t => g.slow(t, .35, 1.5) }); } },
       { n: 'Schattenschritt', d: 'Gleitet durch Gegner hindurch. Trifft er einen Champion, lädt er schneller wieder auf.', v: [['Schaden', 'p', 62, 18, { ad: .75 }]], x: 'Trifft er einen Champion, lädt er 4 Sekunden schneller.', cd: 11, mp: 45, r: 5.2, w: .9, k: 'dash', ct: 0, ai: 'gap',
         fire(g, u, x, z) { const sx = u.x, sz = u.z; g.fx('shade', sx, sz, 1); g.dash(u, x, z, 21, 0, () => { const seg = g.enemies(u).filter(t => t.type !== 'str' && segD(t.x, t.z, sx, sz, u.x, u.z) < 1 + t.r); let h = 0; for (const t of seg) { g.dmg(u, t, X(this, u, 0), 0); if (t.type === 'hero') h = 1; } if (h) u.cd[1] = Math.max(0, u.cd[1] - 4); }); } },
       { n: 'Nebelschleier', d: 'Kurz unsichtbar und schneller. Der nächste Angriff trifft härter.', v: [['Zusatzschaden', 'p', 70, 15, {}]], x: '2 Sekunden unsichtbar, 32 % Lauftempo.', cd: 16, mp: 55, r: 0, w: 1.4, k: 'self', ct: 0, ai: 'gapbuff',
@@ -123,12 +123,12 @@ const CH = [
         fire(g, u, x, z, t) { if (!t || t.dead) return; const a = Math.atan2(t.z - u.z, t.x - u.x); g.fx('shade', u.x, u.z, 1); g.dash(u, t.x + Math.cos(a) * 1.2, t.z + Math.sin(a) * 1.2, 32, 0, () => { if (t.dead) return; g.fx('exec', t.x, t.z, 1.8); g.dmg(u, t, X(this, u, 0) + .28 * (t.maxhp - t.hp), 0); }); } }
     ] },
   { n: 'Pip', t: 'der Tüftlerfrosch', role: 'Erfinder, Fernkampf', diff: 2, color: '#e3c13d',
-    s: { hp: [665, 84], ad: [61, 3], ar: [32, 4], mr: [30, 1.2], as: [.66, .02], ms: 4.05, range: 5.4, mp: [380, 55], reg: 5 }, proj: 5, start: 1, build: [18, 35, 19, 29, 31, 21],
+    s: { hp: [685, 88], ad: [62, 3.1], ar: [32, 4], mr: [30, 1.2], as: [.66, .02], ms: 4.05, range: 5.4, mp: [380, 55], reg: 5 }, proj: 5, start: 1, build: [18, 35, 19, 29, 31, 21],
     p: ['Schrottsammler', 'Jeder in der Nähe gefallene Gegner-Minion bringt 5 Gold extra.', [], ''],
     a: [
-      { n: 'Schraubrakete', d: 'Explodiert beim ersten Treffer.', v: [['Schaden', 'm', 84, 18, { ap: .66 }]], cd: 6, mp: 45, r: 10, w: .55, k: 'line', ct: .2, ai: 'poke',
-        fire(g, u, x, z) { g.shot(u, 12, x, z, { sp: 16.5, range: 10, w: .55, boom: 1.7, bfx: 'boom', dmg: X(this, u, 0), mt: 1 }); } },
-      { n: 'Mini-Geschütz', d: 'Stellt ein Geschütz auf, das 14 Sekunden mitkämpft (höchstens zwei).', v: [['Schaden je Schuss', 'p', 21, 3.2, { ap: .15 }], ['Leben des Geschützes', 'h', 170, 38, { ap: .3 }]], x: 'Schießt 1,3-mal pro Sekunde.', cd: 11, mp: 60, r: 4.5, w: .8, k: 'circle', ct: .15, ai: 'pet',
+      { n: 'Schraubrakete', d: 'Explodiert beim ersten Treffer. Triffst du einen Champion, schießen deine Geschütze schneller auf ihn.', v: [['Schaden', 'm', 82, 18, { ap: .64 }]], x: 'Geschütze schießen 3 Sekunden lang 60 % schneller.', cd: 6, mp: 45, r: 10, w: .55, k: 'line', ct: .2, ai: 'poke',
+        fire(g, u, x, z) { g.shot(u, 12, x, z, { sp: 16.5, range: 10, w: .55, boom: 1.7, bfx: 'boom', dmg: X(this, u, 0), mt: 1, hit: t => { if (t.type === 'hero') for (const p of g.units) if (p.type === 'pet' && p.own === u.id) p.asT = g.t + 3; } }); } },
+      { n: 'Mini-Geschütz', d: 'Stellt ein Geschütz auf, das 14 Sekunden mitkämpft (höchstens zwei). Es greift Champions erst an, wenn du sie getroffen hast oder sie ihm zu nahe kommen.', v: [['Schaden je Schuss', 'p', 21, 3.2, { ap: .15 }], ['Leben des Geschützes', 'h', 170, 38, { ap: .3 }]], x: 'Schießt 1,3-mal pro Sekunde. Zu nahe heißt: näher als 3.', cd: 11, mp: 60, r: 4.5, w: .8, k: 'circle', ct: .15, ai: 'pet',
         fire(g, u, x, z) { const mine = g.units.filter(p => p.type === 'pet' && p.own === u.id && !p.dead); if (mine.length > 1) mine[0].hp = 0, g.die(mine[0]); g.addPet(u, x, z); } },
       { n: 'Klebebombe', d: 'Nach kurzer Verzögerung betäubt sie alle Gegner im Kreis.', v: [['Schaden', 'm', 55, 15, { ap: .4 }]], x: 'Betäubt 0,95 Sekunden.', cd: 14, mp: 60, r: 7.5, w: 2, k: 'circle', ct: .2, ai: 'cc',
         fire(g, u, x, z) { g.zone(u, 4, x, z, 2, .7, 0, { end: () => { g.fx('goo', x, z, 2); g.area(u, x, z, 2, X(this, u, 0), 1, t => g.stun(t, .95)); } }); } },
@@ -136,12 +136,12 @@ const CH = [
         fire(g, u, x, z) { for (let i = 0; i < 10; i++) { const a = g.rnd() * 6.283, r = i ? Math.sqrt(g.rnd()) * 3.2 : 0, px = x + Math.cos(a) * r, pz = z + Math.sin(a) * r; g.zone(u, 3, px, pz, 1.6, .55 + i * .22, 0, { end: () => { g.fx('boom', px, pz, 1.6); g.area(u, px, pz, 1.6, X(this, u, 0), 1, t => g.slow(t, .3, 1)); } }); } } }
     ] },
   { n: 'Borrik', t: 'der Widderschmied', role: 'Kämpfer, Nahkampf', diff: 2, melee: 1, color: '#5a9a58',
-    s: { hp: [660, 114], ad: [63, 4.2], ar: [33, 4], mr: [32, 1.8], as: [.66, .025], ms: 4.15, range: 1.6, mp: [300, 45], reg: 3.4 }, start: 0, build: [36, 16, 21, 32, 15, 22],
-    p: ['Kampfhitze', 'Je länger du gegen den gegnerischen Champion kämpfst, desto mehr Angriff und Rüstung bekommst du (bis zu 8 Stufen).', [], 'Je Stufe 3 % Angriff und 2 Rüstung (+0,25 pro Champion-Stufe).'],
+    s: { hp: [745, 133], ad: [70, 4.9], ar: [35, 4.6], mr: [33, 2.2], as: [.66, .025], ms: 4.15, range: 1.6, mp: [300, 45], reg: 3.4 }, start: 0, build: [36, 16, 21, 32, 15, 22],
+    p: ['Kampfhitze', 'Je länger du gegen den gegnerischen Champion kämpfst, desto mehr Angriff und Rüstung bekommst du (bis zu 8 Stufen). Jede Stufe lässt Nachschlag dich mehr heilen.', [], 'Je Stufe 3 % Angriff und 2 Rüstung (+0,25 pro Champion-Stufe). Alle 0,7 Sekunden Kampf eine Stufe.'],
     a: [
-      { n: 'Nachschlag', d: 'Du kannst sofort noch einmal angreifen. Der Schlag trifft härter und verletzt alle rund ums Ziel.', v: [['Zusatzschaden', 'p', 40, 10, { ad: .4 }]], x: 'Alle rund ums Ziel nehmen dazu noch 30 % deines Angriffs.', cd: 7, mp: 35, r: 0, w: 2.3, k: 'self', ct: 0, ai: 'reset',
+      { n: 'Nachschlag', d: 'Du kannst sofort noch einmal angreifen. Der Schlag trifft härter und verletzt alle rund ums Ziel.', v: [['Zusatzschaden', 'p', 46, 12, { ad: .45 }]], x: 'Alle rund ums Ziel nehmen dazu noch 30 % deines Angriffs. Triffst du einen Champion, heilst du je Stufe Kampfhitze 0,8 % deines Lebens.', cd: 7, mp: 35, r: 0, w: 2.3, k: 'self', ct: 0, ai: 'reset',
         fire(g, u) { u.atkCd = 0; u.wind = 0; u.emp = 3; u.empS = g.tag; u.empT = g.t + 4; g.fx('charge', u.x, u.z, 1); } },
-      { n: 'Rammstoß', d: 'Stürmt vor, schiebt den ersten getroffenen Champion mit und betäubt ihn. Minions werden umgerannt.', v: [['Schaden', 'p', 65, 17, { ad: .5, maxhp: .04 }]], x: 'Betäubt den Champion 0,75 Sekunden.', cd: 13, mp: 55, r: 5.6, w: .95, k: 'line', ct: .22, dash: 1, ai: 'gap',
+      { n: 'Rammstoß', d: 'Stürmt vor, schiebt den ersten getroffenen Champion mit und betäubt ihn. Minions werden umgerannt.', v: [['Schaden', 'p', 65, 17, { ad: .5, maxhp: .04 }]], x: 'Betäubt den Champion 0,75 Sekunden.', cd: 11.5, mp: 55, r: 5.6, w: .95, k: 'line', ct: .22, dash: 1, ai: 'gap',
         fire(g, u, x, z) {
           const a = Math.atan2(z - u.z, x - u.x), cx = Math.cos(a), cz = Math.sin(a), hit = new Set(), dm = X(this, u, 0); let c = null; u.face = a; g.fx('ram', u.x, u.z, 1.2);
           g.dash(u, u.x + cx * 5.6, u.z + cz * 5.6, 15.5, 0, () => { if (c && !c.dead) { g.stun(c, .75); g.fx('slam', c.x, c.z, 1.8); } });
@@ -149,15 +149,15 @@ const CH = [
         } },
       { n: 'Bebenhammer', d: 'Schlägt den Hammer in den Boden. Der Riss verlangsamt und bricht nach einer Sekunde noch einmal auf.', v: [['Schaden je Schlag', 'p', 45, 12, { ad: .55 }]], x: 'Verlangsamt um 35 %.', cd: 8, mp: 45, r: 5, w: 1.15, k: 'line', pc: 1, ct: .26, ai: 'poke',
         fire(g, u, x, z) { const a = u.face, X0 = u.x, Z0 = u.z, b = (d, f) => g.rect(u, X0, Z0, a, 5, 1.15, d, f), d1 = X(this, u, 0); g.fx('crack', X0 + Math.cos(a) * 2.6, Z0 + Math.sin(a) * 2.6, 2.4); b(d1, t => g.slow(t, .35, 1)); g.zone(u, 7, X0, Z0, 1.15, 1, 0, { a, len: 5, tick: .2, soak: () => b(0, t => g.slow(t, .35, .5)), end: () => { for (const q of [1, 2.6, 4.2]) g.fx('slam', X0 + Math.cos(a) * q, Z0 + Math.sin(a) * q, 1.3); b(d1); } }); } },
-      { n: 'Schmiedesturm', d: 'Sechs Sekunden lang kreisen glühende Hämmer um dich und verletzen alle in der Nähe.', v: [['Schaden je halbe Sekunde', 'm', 28, 7, { ad: .16, ap: .15 }]], cd: 70, mp: 100, r: 0, w: 3.7, k: 'self', ct: .15, ai: 'aura',
-        fire(g, u) { g.fx('charge', u.x, u.z, 3); g.zone(u, 8, u.x, u.z, 3.7, 0, 6, { tick: .5, fol: 1, on: () => g.area(u, u.x, u.z, 3.7, X(this, u, 0), 1) }); } }
+      { n: 'Schmiedesturm', d: 'Sechs Sekunden lang kreisen glühende Hämmer um dich und verletzen alle in der Nähe. Deine Kampfhitze ist sofort voll.', v: [['Schaden je halbe Sekunde', 'm', 32, 8, { ad: .18, ap: .15 }]], cd: 70, mp: 100, r: 0, w: 3.7, k: 'self', ct: .15, ai: 'aura',
+        fire(g, u) { g.fx('charge', u.x, u.z, 3); u.heat = 8; u.fightT = g.t; g.zone(u, 8, u.x, u.z, 3.7, 0, 6, { tick: .5, fol: 1, on: () => g.area(u, u.x, u.z, 3.7, X(this, u, 0), 1) }); } }
     ] },
   { n: 'Arik', t: 'der Sturmfalke', role: 'Klingentänzer, Nahkampf', diff: 3, melee: 1, color: '#d9b25c',
-    s: { hp: [668, 115], ad: [64, 4.2], ar: [34, 4.7], mr: [31, 1.8], as: [.72, .032], ms: 4.25, range: 1.8, mp: [300, 40], reg: 5 }, start: 0, build: [14, 25, 15, 28, 16, 22],
+    s: { hp: [710, 124], ad: [68, 4.6], ar: [34, 4.7], mr: [31, 1.8], as: [.72, .032], ms: 4.25, range: 1.8, mp: [300, 40], reg: 5 }, start: 0, build: [14, 25, 15, 28, 16, 22],
     p: ['Windhaut', 'Laufen sammelt Wind. Ist genug beisammen, fängt ein Schild den nächsten Treffer eines Champions ab.', [['Schild', 's', 75, 15, {}]], 'Hält 1,6 Sekunden.'],
     a: [
-      { n: 'Windstich', d: 'Schneller Stich nach vorn. Nach zwei Treffern wird der dritte zu einer Windhose, der weit fliegt und Gegner hochschleudert.', v: [['Schaden', 'p', 48, 14, { ad: 1 }]], x: 'Die Windhose schleudert 0,9 Sekunden hoch. Mehr Angriffstempo verkürzt die Abklingzeit bis auf 1,5 Sekunden.', cd: 4, mp: 8, r: 5, w: .7, k: 'line', pc: 1, ct: .14, ai: 'poke',
-        fire(g, u, x, z) { const a = u.face, dm = X(this, u, 0); u.cd[0] = Math.max(1.5, 4 * .72 / u.as); if (u.qs >= 2 && g.t < u.qsT) { u.qs = 0; g.shot(u, 15, x, z, { sp: 14, range: 9.5, w: 1, pierce: 1, dmg: dm, mt: 0, hit: t => g.stun(t, .9, 1) }); return; } let h = 0; g.rect(u, u.x, u.z, a, 5, .7, dm, () => { h = 1; }); g.fx('stab', u.x + Math.cos(a) * 2.5, u.z + Math.sin(a) * 2.5, 2.5, Math.round(a * 100)); if (h || g.rectHit) { u.qs = g.t < u.qsT ? Math.min(2, u.qs + 1) : 1; u.qsT = g.t + 7; } } },
+      { n: 'Windstich', d: 'Schneller Stich nach vorn. Nach zwei Treffern wird der dritte zu einer Windhose, der weit fliegt, Gegner hochschleudert und Gleitflug auf sie sofort wieder erlaubt.', v: [['Schaden', 'p', 48, 14, { ad: 1 }]], x: 'Die Windhose schleudert 0,8 Sekunden hoch. Mehr Angriffstempo verkürzt die Abklingzeit bis auf 1,5 Sekunden.', cd: 4, mp: 8, r: 5, w: .7, k: 'line', pc: 1, ct: .14, ai: 'poke',
+        fire(g, u, x, z) { const a = u.face, dm = X(this, u, 0); u.cd[0] = Math.max(1.5, 4 * .72 / u.as); if (u.qs >= 2 && g.t < u.qsT) { u.qs = 0; g.shot(u, 15, x, z, { sp: 14, range: 9.5, w: 1, pierce: 1, dmg: dm, mt: 0, hit: t => { g.stun(t, .8, 1); delete u.mark[t.id]; } }); return; } let h = 0; g.rect(u, u.x, u.z, a, 5, .7, dm, () => { h = 1; }); g.fx('stab', u.x + Math.cos(a) * 2.5, u.z + Math.sin(a) * 2.5, 2.5, Math.round(a * 100)); if (h || g.rectHit) { u.qs = g.t < u.qsT ? Math.min(2, u.qs + 1) : 1; u.qsT = g.t + 7; } } },
       { n: 'Böenwall', d: 'Eine Wand aus Wind treibt vorwärts und verschluckt gegnerische Geschosse (nicht die der Türme).', x: 'Die Wand steht 3,6 Sekunden.', cd: 20, mp: 30, r: 3, w: 2.6, k: 'wall', ct: 0, ai: 'wall',
         fire(g, u, x, z) { const a = u.face; g.zone(u, 9, u.x + Math.cos(a) * 1.7, u.z + Math.sin(a) * 1.7, 1, 0, 3.6, { a, len: 5.2, wall: 2.6 }); } },
       { n: 'Gleitflug', d: 'Gleitet durch einen Gegner hindurch, auch durch Minions. Jeder Gegner geht nur alle 6 Sekunden.', v: [['Schaden', 'm', 40, 11, { ad: .3 }]], x: 'Jeder Sprung in Folge macht 12 % mehr, bis zu 48 %.', cd: .5, mp: 6, r: 4.6, w: .8, k: 'unit', dash: 1, ct: 0, ai: 'hop',
@@ -166,24 +166,24 @@ const CH = [
         fire(g, u, x, z, t) { const a = Math.atan2(u.z - t.z, u.x - t.x), L = g.heroes.filter(h => h.team !== u.team && !h.dead && g.t < h.airT && D(h.x - t.x, h.z - t.z) < 3.4); g.fx('shade2', u.x, u.z, 1); u.x = t.x + Math.cos(a) * 1.3; u.z = t.z + Math.sin(a) * 1.3; g.bound(u); u.tele = g.tick; u.face = a + Math.PI; u.dash = null; u.flow = 100; for (const h of L) g.stun(h, .85, 1); g.fx('dance', t.x, t.z, 2.4); g.zone(u, 11, t.x, t.z, .1, .75, 0, { end: () => { for (const h of L) if (!h.dead) { g.dmg(u, h, X(this, u, 0), 0); g.fx('exec', h.x, h.z, 2); } } }); } }
     ] },
   { n: 'Fynn', t: 'der Zeitdieb', role: 'Assassine mit Magie, Nahkampf', diff: 3, melee: 1, color: '#3fc7b4',
-    s: { hp: [700, 117], ad: [65, 3.6], ar: [32, 4.2], mr: [32, 1.8], as: [.68, .025], ms: 4.25, range: 1.5, mp: [360, 50], reg: 5 }, start: 1, build: [18, 25, 24, 29, 19, 22],
-    p: ['Dritter Schlag', 'Jeder dritte Treffer auf denselben Gegner macht Extraschaden und dich kurz schneller.', [['Schaden', 'm', 34, 12, { ap: .6 }]], '30 % Lauftempo für 2 Sekunden.'],
+    s: { hp: [760, 132], ad: [70, 4.2], ar: [35, 4.7], mr: [33, 2.1], as: [.68, .025], ms: 4.25, range: 1.5, mp: [360, 50], reg: 5 }, start: 1, build: [18, 25, 24, 29, 19, 22],
+    p: ['Dritter Schlag', 'Jeder dritte Treffer auf denselben Gegner macht Extraschaden und dich kurz schneller.', [['Schaden', 'm', 40, 13, { ap: .6 }]], '30 % Lauftempo für 2 Sekunden.'],
     a: [
-      { n: 'Zeitrad', d: 'Wirft ein Zahnrad, das verlangsamt und zu dir zurückkehrt. Auf dem Rückweg trifft es noch einmal.', v: [['Hinweg', 'm', 60, 16, { ap: .38 }], ['Rückweg', 'm', 50, 18, { ap: .55 }]], x: 'Verlangsamt um 28 % für 1,2 Sekunden.', cd: 8.5, mp: 45, r: 8, w: .75, k: 'line', pc: 1, ct: .25, ai: 'poke',
-        fire(g, u, x, z) { const f = X(this, u, 0), b = X(this, u, 1); g.shot(u, 16, x, z, { sp: 9, range: 8, w: .75, pierce: 1, ret: b, retSp: 11.5, dmg: f, mt: 1, hit: t => g.slow(t, .28, 1.2) }); } },
+      { n: 'Zeitrad', d: 'Wirft ein Zahnrad, das verlangsamt und zu dir zurückkehrt. Auf dem Rückweg trifft es noch einmal. Lauf so, dass es dabei einen Champion trifft: Dann lädt Phasensprung schneller.', v: [['Hinweg', 'm', 66, 17, { ap: .42 }], ['Rückweg', 'm', 58, 19, { ap: .58 }]], x: 'Verlangsamt um 28 % für 1,2 Sekunden. Rückweg-Treffer: Phasensprung lädt 3 Sekunden schneller.', cd: 8.5, mp: 45, r: 8, w: .75, k: 'line', pc: 1, ct: .25, ai: 'poke',
+        fire(g, u, x, z) { const f = X(this, u, 0), b = X(this, u, 1); g.shot(u, 16, x, z, { sp: 9, range: 8, w: .75, pierce: 1, ret: b, retSp: 11.5, dmg: f, mt: 1, hit: t => g.slow(t, .28, 1.2), hitB: t => { g.slow(t, .28, 1.2); if (t.type === 'hero') u.cd[2] = Math.max(0, u.cd[2] - 3); } }); } },
       { n: 'Zeitblase', d: 'Nach kurzer Zeit entsteht eine Blase, die verlangsamt. Betrittst du sie, betäubt sie alle Gegner darin und schützt dich.', v: [['Schaden', 'm', 45, 13, { ap: .45 }], ['Schild', 's', 80, 18, { ap: .6 }]], x: 'Betäubt 1,35 Sekunden, verlangsamt vorher um 42 %.', cd: 18, mp: 60, r: 9, w: 2.8, k: 'circle', ct: .2, ai: 'cc',
-        fire(g, u, x, z) { const A = this; g.zone(u, 10, x, z, 2.8, 1.3, 2.4, { tick: .1, on() { const zz = this; if (zz.pop) return; for (const t of g.enemies(u)) if (t.type !== 'str' && D(t.x - x, t.z - z) < 2.8 + t.r * .5) g.slow(t, .42, .3); if (!u.dead && D(u.x - x, u.z - z) < 2.9) { zz.pop = 1; zz.stop = g.t; g.fx('bubble', x, z, 2.8); g.area(u, x, z, 2.8, X(A, u, 0), 1, t => g.stun(t, 1.35)); g.shield(u, X(A, u, 1), 2.5); } } }); } },
-      { n: 'Phasensprung', d: 'Kurzer Sprung. Dein nächster Angriff springt zum Ziel und trifft härter.', v: [['Zusatzschaden', 'm', 62, 15, { ap: .5 }]], x: 'Der Angriff springt bis zu 6,5 weit zum Ziel (äußerer Kreis).', cd: 9, mp: 40, r: 3.6, w: .7, k: 'dash', ct: 0, ai: 'gap',
+        fire(g, u, x, z) { const A = this; g.zone(u, 10, x, z, 2.8, 1.05, 2.4, { tick: .1, on() { const zz = this; if (zz.pop) return; for (const t of g.enemies(u)) if (t.type !== 'str' && D(t.x - x, t.z - z) < 2.8 + t.r * .5) g.slow(t, .42, .3); if (!u.dead && D(u.x - x, u.z - z) < 2.9) { zz.pop = 1; zz.stop = g.t; g.fx('bubble', x, z, 2.8); g.area(u, x, z, 2.8, X(A, u, 0), 1, t => g.stun(t, 1.35)); g.shield(u, X(A, u, 1), 2.5); } } }); } },
+      { n: 'Phasensprung', d: 'Kurzer Sprung. Dein nächster Angriff springt zum Ziel und trifft härter.', v: [['Zusatzschaden', 'm', 70, 17, { ap: .55 }]], x: 'Der Angriff springt bis zu 6,5 weit zum Ziel (äußerer Kreis).', cd: 9, mp: 40, r: 3.6, w: .7, k: 'dash', ct: 0, ai: 'gap',
         fire(g, u, x, z) { g.fx('blink2', u.x, u.z, 1); g.dash(u, x, z, 18, 0); u.emp = 4; u.empS = g.tag; u.empT = g.t + 3.5; } },
       { n: 'Rückspulen', d: 'Springt dorthin zurück, wo du vor 4 Sekunden warst (blaues Abbild). Heilt dich und reißt eine Explosion auf.', v: [['Heilung', 'h', 80, 26, { ap: .35 }], ['Schaden', 'm', 170, 44, { ap: 1 }]], x: 'Heilt dazu 40 % des Lebens, das du in den 4 Sekunden verloren hast.', cd: 70, mp: 100, r: 0, w: 3.4, k: 'self', ct: 0, ai: 'rewind',
         fire(g, u) { const h = u.hist[0] || [u.x, u.z, u.hp]; g.fx('blink2', u.x, u.z, 1.4); u.x = h[0]; u.z = h[1]; g.bound(u); u.dash = null; u.tele = g.tick; g.heal(u, X(this, u, 0) + .4 * Math.max(0, h[2] - u.hp)); g.fx('rewind', u.x, u.z, 3.4); g.area(u, u.x, u.z, 3.4, X(this, u, 1), 1); } }
     ] },
   { n: 'Korro', t: 'der Riffritter', role: 'Tank und Störer, Nahkampf', diff: 2, melee: 1, color: '#d9503a',
-    s: { hp: [610, 101], ad: [55, 3.6], ar: [33, 4.7], mr: [32, 2], as: [.63, .02], ms: 4.05, range: 1.7, mp: [320, 45], reg: 3.4 }, start: 2, build: [36, 34, 22, 23, 16, 21],
-    p: ['Hartschale', 'Jede Fähigkeit härtet deinen Panzer 5 Sekunden lang, bis zu 3 Schichten.', [], 'Je Schicht 7 Rüstung und Magieschutz (+0,8 pro Champion-Stufe).'],
+    s: { hp: [620, 104], ad: [56, 3.7], ar: [33, 4.7], mr: [32, 2], as: [.63, .02], ms: 4.05, range: 1.7, mp: [320, 45], reg: 3.4 }, start: 2, build: [36, 34, 22, 23, 16, 21],
+    p: ['Hartschale', 'Jede Fähigkeit härtet deinen Panzer 5 Sekunden lang, bis zu 3 Schichten. Mit 3 Schichten heilt dich jede Fähigkeit.', [], 'Je Schicht 7 Rüstung und Magieschutz (+0,8 pro Champion-Stufe). Heilt 4 % deines Lebens.'],
     a: [
-      { n: 'Scherenwurf', d: 'Packt den nächsten Gegner vor dir und wirft ihn hinter dich. Champions werden zuerst gegriffen.', v: [['Schaden', 'm', 68, 18, { ap: .55 }]], x: 'Schleudert 0,9 Sekunden hoch.', cd: 10, mp: 50, r: 3.4, w: .95, k: 'line', pc: 1, ct: .22, ai: 'grab',
-        fire(g, u) { const c = Math.cos(u.face), s = Math.sin(u.face), L = g.enemies(u).filter(t => { if (t.type === 'str') return false; const dx = t.x - u.x, dz = t.z - u.z, f = dx * c + dz * s; return f > -.2 && f < 3.4 + t.r && Math.abs(dz * c - dx * s) < .95 + t.r * .7; }).sort((a, b) => (a.type !== 'hero') - (b.type !== 'hero') || D(a.x - u.x, a.z - u.z) - D(b.x - u.x, b.z - u.z)), t = L[0]; g.fx('snap', u.x + c * 1.9, u.z + s * 1.9, 1.4); if (!t) return; g.dmg(u, t, X(this, u, 0), 1); if (t.dead) return; g.stun(t, .9, 1); g.dash(t, u.x - c * 2.7, u.z - s * 2.7, 13, 1); } },
+      { n: 'Scherenwurf', d: 'Packt den nächsten Gegner vor dir und wirft ihn hinter dich. Champions werden zuerst gegriffen. Hast du einen erwischt, lädt Brandungswelle schneller.', v: [['Schaden', 'm', 68, 18, { ap: .55 }]], x: 'Schleudert 0,8 Sekunden hoch. Brandungswelle lädt 4 Sekunden schneller.', cd: 10, mp: 50, r: 3.4, w: .95, k: 'line', pc: 1, ct: .22, ai: 'grab',
+        fire(g, u) { const c = Math.cos(u.face), s = Math.sin(u.face), L = g.enemies(u).filter(t => { if (t.type === 'str') return false; const dx = t.x - u.x, dz = t.z - u.z, f = dx * c + dz * s; return f > -.2 && f < 3.4 + t.r && Math.abs(dz * c - dx * s) < .95 + t.r * .7; }).sort((a, b) => (a.type !== 'hero') - (b.type !== 'hero') || D(a.x - u.x, a.z - u.z) - D(b.x - u.x, b.z - u.z)), t = L[0]; g.fx('snap', u.x + c * 1.9, u.z + s * 1.9, 1.4); if (!t) return; g.dmg(u, t, X(this, u, 0), 1); if (t.dead) return; g.stun(t, .8, 1); if (t.type === 'hero') u.cd[2] = Math.max(0, u.cd[2] - 4); g.dash(t, u.x - c * 2.7, u.z - s * 2.7, 13, 1); } },
       { n: 'Panzerschale', d: 'Du ziehst dich in deine Schale zurück und nimmst weniger Schaden. Danach platzt sie auf und trifft alle um dich.', v: [['Schaden', 'm', 42, 12, { ap: .35, maxhp: .025 }]], x: '30 % weniger Schaden für 2,5 Sekunden. Die Hälfte des geschluckten Schadens kommt beim Platzen dazu.', cd: 14, mp: 55, r: 0, w: 3.2, k: 'self', ct: 0, ai: 'shield',
         fire(g, u) { u.wT = u.grd = g.t + 2.5; u.soak = 0; g.fx('charge', u.x, u.z, 1); g.zone(u, 14, u.x, u.z, 3.2, 2.5, 0, { fol: 1, end: () => { g.fx('burstshell', u.x, u.z, 3.2); g.area(u, u.x, u.z, 3.2, X(this, u, 0) + .5 * u.soak, 1, t => g.slow(t, .3, 1)); u.soak = 0; } }); } },
       { n: 'Brandungswelle', d: 'Eine Welle rollt nach vorn, schiebt alle Gegner mit und verlangsamt sie.', v: [['Schaden', 'm', 72, 19, { ap: .65 }]], x: 'Verlangsamt um 35 % für 1,2 Sekunden.', cd: 8, mp: 50, r: 7.5, w: 1.3, k: 'line', pc: 1, ct: .22, ai: 'poke',
@@ -192,11 +192,11 @@ const CH = [
         fire(g, u, x, z) { const A = this; g.zone(u, 13, x, z, 3.9, .5, 2.6, { tick: .1, n: 0, on() { if (this.bang) return; const m = ++this.n; for (const t of g.enemies(u)) { if (t.type === 'str' || t.dash) continue; const dx = x - t.x, dz = z - t.z, d = D(dx, dz); if (d < 4.1 && d > .5) { const q = Math.min(d - .4, .17); t.x += dx / d * q; t.z += dz / d * q; g.bound(t); } } if (m % 5 === 0 && m < 25) g.area(u, x, z, 3.9, X(A, u, 0), 1); if (m >= 25) { this.bang = 1; g.fx('splash', x, z, 3.9); g.area(u, x, z, 3.9, X(A, u, 1), 1, t => g.stun(t, .8, 1)); } } }); } }
     ] },
   { n: 'Nyra', t: 'die Mondmotte', role: 'Magierin und Beschützerin, Fernkampf', diff: 2, color: '#a88be8',
-    s: { hp: [679, 83.5], ad: [56, 2.6], ar: [31, 3.7], mr: [31, 1.2], as: [.64, .018], ms: 4.1, range: 5.6, mp: [430, 60], reg: 6.5 }, proj: 18, start: 1, build: [18, 35, 34, 29, 20, 19],
+    s: { hp: [612, 74], ad: [56, 2.6], ar: [31, 3.7], mr: [31, 1.2], as: [.64, .018], ms: 4.1, range: 5.6, mp: [430, 60], reg: 6.5 }, proj: 18, start: 1, build: [18, 35, 34, 29, 20, 19],
     p: ['Mondlicht', 'Triffst du einen Champion mit einer Fähigkeit, bekommen du und dein Partner in der Nähe einen Schild (alle 5 Sekunden).', [['Schild', 's', 28, 6, { ap: .1 }]], 'Hält 2,5 Sekunden.'],
     a: [
-      { n: 'Mondstrahl', d: 'Nach kurzem Aufleuchten trifft ein Strahl alle Gegner in der Linie.', v: [['Schaden', 'm', 82, 15, { ap: .48 }]], x: 'Minions nehmen 45 % weniger.', cd: 6.5, mp: 50, r: 8.5, w: .85, k: 'line', pc: 1, ct: .1, ai: 'poke',
-        fire(g, u, x, z) { const a = u.face, sx = u.x, sz = u.z; g.zone(u, 12, sx, sz, .85, .45, 0, { a, len: 8.5, end: () => { g.fx('beam', sx, sz, 8.5, Math.round(a * 100)); g.rect(u, sx, sz, a, 8.5, .85, X(this, u, 0), null, 1, .55); } }); } },
+      { n: 'Mondstrahl', d: 'Nach kurzem Aufleuchten trifft ein Strahl alle Gegner in der Linie. Am äußeren Ende ist er am stärksten.', v: [['Schaden', 'm', 63, 12, { ap: .4 }]], x: 'Weiter als 5 entfernt: 35 % mehr Schaden. Minions nehmen 45 % weniger.', cd: 6.5, mp: 50, r: 8.5, w: .85, k: 'line', pc: 1, ct: .1, ai: 'poke',
+        fire(g, u, x, z) { const a = u.face, sx = u.x, sz = u.z; g.zone(u, 12, sx, sz, .85, .45, 0, { a, len: 8.5, end: () => { g.fx('beam', sx, sz, 8.5, Math.round(a * 100)); g.rect(u, sx, sz, a, 8.5, .85, 0, t => { const far = D(t.x - sx, t.z - sz) > 5; if (far && t.type === 'hero') g.fx('silk', t.x, t.z, 1); g.dmg(u, t, X(this, u, 0) * (far ? 1.35 : 1) * (t.type === 'min' ? .55 : 1), 1); }); } }); } },
       { n: 'Seidenschleier', d: 'Mit dem Mauszeiger auf einem gegnerischen Champion: Schaden und Verlangsamung. Sonst: Schild und Tempo für dich und deinen Partner in der Nähe.', v: [['Schild', 's', 56, 11, { ap: .28 }], ['Schaden auf Gegner', 'm', 70, 16, { ap: .45 }]], x: 'Schild hält 3 Sekunden, 22 % Lauftempo für 2 Sekunden. Auf Gegner: Reichweite 8, 40 % langsamer für 1,5 Sekunden.', cd: 13, mp: 60, r: 0, w: 8, k: 'self', ct: 0, ai: 'shield', br: 7,
         fire(g, u, x, z) { const A = this, e = g.heroes.filter(h => h.team !== u.team && !h.dead && !h.hidden && D(h.x - x, h.z - z) < 1.6 && D(h.x - u.x, h.z - u.z) < 8 + h.r).sort((a, b) => D(a.x - x, a.z - z) - D(b.x - x, b.z - z))[0]; if (e) { u.face = Math.atan2(e.z - u.z, e.x - u.x); g.bolt(u, e, 18, 22, 0, () => { g.fx('silk', e.x, e.z, 1.5); g.dmg(u, e, X(A, u, 1), 1); if (!e.dead) g.slow(e, .4, 1.5); }); return; } for (const h of g.heroes) if (h.team === u.team && !h.dead && D(h.x - u.x, h.z - u.z) < 8) { g.shield(h, X(this, u, 0), 3); h.hasteT = g.t + 2; h.hasteA = .22; g.fx('silk', h.x, h.z, 1.5); } } },
       { n: 'Schlafstaub', d: 'Wer nach kurzer Zeit im Kreis steht, schläft ein. Nur Schaden durch Champions weckt auf, dieser Treffer ist aber stärker.', v: [['Schaden', 'm', 44, 12, { ap: .34 }]], x: 'Schlaf bis zu 1,6 Sekunden. Der weckende Treffer macht 25 % mehr Schaden.', cd: 13, mp: 65, r: 8, w: 2.1, k: 'circle', ct: .2, ai: 'cc',
@@ -205,39 +205,39 @@ const CH = [
         fire(g, u, x, z) { g.zone(u, 15, x, z, 4.2, .4, 5, { tick: .5, on: () => { g.area(u, x, z, 4.2, X(this, u, 0), 1, t => g.slow(t, .28, .7)); for (const h of g.heroes) if (h.team === u.team && !h.dead && D(h.x - x, h.z - z) < 4.4) g.heal(h, X(this, u, 1)); } }); } }
     ] },
   { n: 'Zita', t: 'die Igelschützin', role: 'Schützin, Fernkampf', diff: 2, color: '#c23a68',
-    s: { hp: [565, 82], ad: [56, 2.9], ar: [27, 3.9], mr: [30, 1], as: [.69, .029], ms: 4.15, range: 5.8, mp: [310, 42], reg: 3.6 }, proj: 19, start: 0, build: [25, 13, 14, 28, 15, 13],
+    s: { hp: [560, 80], ad: [55, 2.8], ar: [27, 3.9], mr: [30, 1], as: [.69, .029], ms: 4.15, range: 5.8, mp: [310, 42], reg: 3.6 }, proj: 19, start: 0, build: [25, 13, 14, 28, 15, 13],
     p: ['Widerhaken', 'Deine Treffer hinterlassen Stacheln im Gegner, bis zu 6. Reiß sie mit E heraus.', [], 'Stacheln bleiben 6 Sekunden stecken.'],
     a: [
       { n: 'Stachelsalve', d: 'Schießt fünf Stacheln im Fächer. Jeder, der trifft, bleibt stecken.', v: [['Schaden je Stachel', 'p', 23, 6, { ad: .27 }]], cd: 8, mp: 50, r: 6.8, w: 1.2, k: 'line', pc: 1, ct: .18, ai: 'poke',
         fire(g, u) { for (let i = -2; i < 3; i++) { const a = u.face + i * .15; g.shot(u, 19, u.x + Math.cos(a) * 5, u.z + Math.sin(a) * 5, { sp: 19, range: 6.8, w: .3, dmg: X(this, u, 0), mt: 0, hit: t => g.quill(t) }); } } },
       { n: 'Rückstoß', d: 'Schuss aus nächster Nähe: wirft Gegner vor dir zurück und dich in die andere Richtung.', v: [['Schaden', 'p', 50, 14, { ad: .55 }]], x: 'Verlangsamt um 35 % für 1,2 Sekunden. Setzt einen Stachel.', cd: 14, mp: 55, r: 3.6, w: 1.5, k: 'line', pc: 1, dash: 1, ct: 0, ai: 'recoil',
         fire(g, u) { const c = Math.cos(u.face), s = Math.sin(u.face), f = u.face; g.fx('blast', u.x + c * 1.4, u.z + s * 1.4, 2, Math.round(f * 100)); g.rect(u, u.x, u.z, f, 3.6, 1.5, X(this, u, 0), t => { g.quill(t); g.slow(t, .35, 1.2); g.dash(t, t.x + c * 1.8, t.z + s * 1.8, 13, 1); }); g.dash(u, u.x - c * 4.2, u.z - s * 4.2, 16, 2, () => { u.face = f; }); } },
-      { n: 'Herausreißen', d: 'Reißt alle Stacheln aus den Gegnern in der Nähe. Je mehr stecken, desto mehr Schaden. Ab 4 Stacheln verlangsamt es stark.', v: [['Grundschaden', 'p', 20, 6, {}], ['Schaden je Stachel', 'p', 14, 4, { ad: .15 }]], x: 'Ab 4 Stacheln: 50 % langsamer für 1,5 Sekunden.', cd: 9, mp: 40, r: 0, w: 10, k: 'self', ct: 0, ai: 'pull', ok: (g, u) => g.enemies(u).some(t => t.qu && t.quT > g.t && D(t.x - u.x, t.z - u.z) < 10),
-        fire(g, u) { for (const t of g.enemies(u)) { if (!t.qu || t.quT < g.t || t.type === 'str' || D(t.x - u.x, t.z - u.z) >= 10) continue; const n = t.qu; t.qu = 0; g.fx('rip', t.x, t.z, .5 + n * .15, n); g.dmg(u, t, X(this, u, 0) + n * X(this, u, 1), 0); if (n > 3 && !t.dead) g.slow(t, .5, 1.5); } } },
+      { n: 'Herausreißen', d: 'Reißt alle Stacheln aus den Gegnern in der Nähe. Je mehr stecken, desto mehr Schaden. Ab 4 Stacheln verlangsamt es stark, bei 6 hält es Champions fest.', v: [['Grundschaden', 'p', 20, 6, {}], ['Schaden je Stachel', 'p', 14, 4, { ad: .15 }]], x: 'Ab 4 Stacheln: 40 % langsamer für 1,5 Sekunden. Bei 6: 0,8 Sekunden festgehalten.', cd: 9, mp: 40, r: 0, w: 10, k: 'self', ct: 0, ai: 'pull', ok: (g, u) => g.enemies(u).some(t => t.qu && t.quT > g.t && D(t.x - u.x, t.z - u.z) < 10),
+        fire(g, u) { for (const t of g.enemies(u)) { if (!t.qu || t.quT < g.t || t.type === 'str' || D(t.x - u.x, t.z - u.z) >= 10) continue; const n = t.qu; t.qu = 0; g.fx('rip', t.x, t.z, .5 + n * .15, n); g.dmg(u, t, X(this, u, 0) + n * X(this, u, 1), 0); if (n > 3 && !t.dead) g.slow(t, .4, 1.5); if (n > 5 && t.type === 'hero' && !t.dead) g.root(t, .8); } } },
       { n: 'Stachelregen', d: 'Zita rollt sich ein und schießt dreimal Stacheln in alle Richtungen.', v: [['Schaden je Stachel', 'p', 38, 10, { ad: .24 }]], x: 'Dreimal zwölf Stacheln, jeder bleibt stecken.', cd: 70, mp: 100, r: 0, w: 6.5, k: 'self', ct: .15, ai: 'near2',
         fire(g, u) { const A = this; u.wT = g.t + .95; g.zone(u, 17, u.x, u.z, 1, 0, .95, { fol: 1, tick: .32, n: 0, on() { const o = this.n++ * .17; for (let i = 0; i < 12; i++) { const a = i * .5236 + o; g.shot(u, 19, u.x + Math.cos(a) * 5, u.z + Math.sin(a) * 5, { sp: 16, range: 6.5, w: .32, dmg: X(A, u, 0), mt: 0, hit: t => g.quill(t) }); } g.fx('spin', u.x, u.z, 2); } }); } }
     ] },
   { n: 'Morr', t: 'der Leerenwanderer', role: 'Magischer Kämpfer, Nahkampf', diff: 3, melee: 1, color: '#3fd0c0',
-    s: { hp: [660, 110], ad: [62, 3.6], ar: [30, 4.4], mr: [34, 2.2], as: [.66, .025], ms: 4.2, range: 1.6, mp: [420, 55], reg: 6 }, start: 1, build: [18, 35, 31, 29, 19, 22],
+    s: { hp: [710, 121], ad: [66, 4], ar: [32, 4.7], mr: [34, 2.2], as: [.66, .025], ms: 4.2, range: 1.6, mp: [420, 55], reg: 6 }, start: 1, build: [18, 35, 31, 29, 19, 22],
     p: ['Leerenhaut', 'Nach jeder Fähigkeit bekommst du einen kleinen Magieschild.', [['Magieschild', 's', 35, 8, { ap: .2 }]], 'Hält 3 Sekunden und schluckt nur Magieschaden.'],
     a: [
-      { n: 'Stillekugel', d: 'Eine Kugel fliegt zum gewählten Gegner, bringt Champions zum Schweigen und gibt dir einen Schild.', v: [['Schaden', 'm', 75, 22, { ap: .65 }], ['Schild', 's', 70, 18, { ap: .4 }]], x: 'Stille 1,2 Sekunden, Schild 2 Sekunden.', cd: 9, mp: 65, r: 6.5, w: .6, k: 'unit', ct: .15, ai: 'poke',
-        fire(g, u, x, z, t) { if (!t || t.dead) return; const A = this; g.shield(u, X(A, u, 1), 2); g.bolt(u, t, 18, 18, 0, () => { g.fx('shade', t.x, t.z, 1); g.dmg(u, t, X(A, u, 0), 1); if (!t.dead) g.silence(t, 1.2); }); } },
-      { n: 'Leerenklinge', d: 'Dein nächster Angriff macht zusätzlichen Magieschaden und gibt dir Mana zurück.', v: [['Zusatzschaden', 'm', 55, 16, { ap: .6 }]], x: 'Gibt 45 Mana zurück.', cd: 6, mp: 0, r: 0, w: 1.6, k: 'self', ct: 0, ai: 'reset',
+      { n: 'Stillekugel', d: 'Eine Kugel fliegt zum gewählten Gegner, bringt Champions zum Schweigen und gibt dir einen Schild.', v: [['Schaden', 'm', 75, 22, { ap: .65 }], ['Schild', 's', 70, 18, { ap: .4 }]], x: 'Stille 1 Sekunde, Schild 2 Sekunden.', cd: 9, mp: 65, r: 6.5, w: .6, k: 'unit', ct: .15, ai: 'poke',
+        fire(g, u, x, z, t) { if (!t || t.dead) return; const A = this; g.shield(u, X(A, u, 1), 2); g.bolt(u, t, 18, 18, 0, () => { g.fx('shade', t.x, t.z, 1); g.dmg(u, t, X(A, u, 0), 1); if (!t.dead) g.silence(t, 1); }); } },
+      { n: 'Leerenklinge', d: 'Dein nächster Angriff macht zusätzlichen Magieschaden und gibt dir Mana zurück. Gegen Champions lädt Rissschritt schneller.', v: [['Zusatzschaden', 'm', 60, 17, { ap: .6 }]], x: 'Gibt 45 Mana zurück. Rissschritt lädt 1,5 Sekunden schneller.', cd: 6, mp: 0, r: 0, w: 1.6, k: 'self', ct: 0, ai: 'reset',
         fire(g, u) { u.atkCd = 0; u.wind = 0; u.emp = 5; u.empS = g.tag; u.empT = g.t + 4; g.fx('charge', u.x, u.z, 1); } },
       { n: 'Leerenpuls', d: 'Eine breite Druckwelle nach vorn, die stark verlangsamt.', v: [['Schaden', 'm', 85, 22, { ap: .7 }]], x: 'Verlangsamt um 50 % für 1 Sekunde.', cd: 15, mp: 55, r: 5.2, w: 1.8, k: 'line', pc: 1, ct: .2, ai: 'poke',
         fire(g, u) { const a = u.face; g.fx('blast', u.x + Math.cos(a) * 2, u.z + Math.sin(a) * 2, 3.2, Math.round(a * 100)); g.rect(u, u.x, u.z, a, 5.2, 1.8, X(this, u, 0), t => g.slow(t, .5, 1), 1); } },
-      { n: 'Rissschritt', d: 'Kurzer Teleport mit Explosion am Ziel. Schnell hintereinander wird er stärker, kostet aber immer mehr Mana.', v: [['Schaden', 'm', 85, 22, { ap: .45 }]], x: 'Je Stapel (bis 4, 10 Sekunden) 25 % mehr Schaden und 45 Mana mehr.', cd: 9, mp: 45, r: 5, w: 2.6, k: 'dash', ct: 0, ai: 'gap', cost: (g, u) => 45 * (1 + (g.t < u.rsT ? u.rs : 0)),
+      { n: 'Rissschritt', d: 'Kurzer Teleport mit Explosion am Ziel. Schnell hintereinander wird er stärker, kostet aber immer mehr Mana. Bist du an einem Kill beteiligt, ist er sofort bereit und wieder billig.', v: [['Schaden', 'm', 85, 22, { ap: .45 }]], x: 'Je Stapel (bis 4, 10 Sekunden) 25 % mehr Schaden und 45 Mana mehr.', cd: 9, mp: 45, r: 5, w: 2.6, k: 'dash', ct: 0, ai: 'gap', cost: (g, u) => 45 * (1 + (g.t < u.rsT ? u.rs : 0)),
         fire(g, u, x, z) { const n = g.t < u.rsT + .001 ? u.rs : 0; u.rs = Math.min(4, n + 1); u.rsT = g.t + 10; g.fx('blink2', u.x, u.z, 1); u.x = x; u.z = z; g.bound(u); u.dash = null; u.tele = g.tick; g.fx('quake', u.x, u.z, 2.6); g.area(u, u.x, u.z, 2.6, X(this, u, 0) * (1 + .25 * n), 1); } }
     ] },
   { n: 'Rasko', t: 'der Schatzdachs', role: 'Glutsammler, Fernkampf', diff: 2, color: '#e8862a',
-    s: { hp: [625, 88], ad: [65, 3.6], ar: [30, 4], mr: [30, 1.1], as: [.69, .025], ms: 4.05, range: 5.6, mp: [360, 45], reg: 4.5 }, proj: 4, start: 1, build: [18, 35, 19, 31, 29, 19],
+    s: { hp: [610, 86], ad: [63, 3.5], ar: [30, 4], mr: [30, 1.1], as: [.69, .025], ms: 4.05, range: 5.6, mp: [360, 45], reg: 4.5 }, proj: 4, start: 1, build: [18, 35, 19, 31, 29, 19],
     p: ['Glutsammler', 'Du sammelst Glut: für jeden Minion, den deine Q tötet, und für Fähigkeitstreffer auf Champions. Glut macht deine Q für immer stärker.', [], 'Ab 25 Glut explodiert die Q. Ab 60 größere Explosion und Brand. Ab 100 erledigt sie Champions unter 7 % Leben. Jede Glut gibt 1,2 Schaden.'],
     a: [
       { n: 'Glutschuss', d: 'Ein Glutball. Deine gesammelte Glut erhöht den Schaden und verwandelt ihn.', v: [['Schaden ohne Glut', 'm', 72, 18, { ap: .5, ad: .55 }]], x: 'Dazu 1,2 Schaden je Glut.', cd: 4, mp: 25, r: 8, w: .6, k: 'line', ct: .18, ai: 'poke',
-        fire(g, u, x, z) { const n = u.heat, d = X(this, u, 0) + 1.2 * n; g.shot(u, 9, x, z, { sp: 17, range: 7.5, w: .55, q: 1, qp: g.t < u.qbT ? .35 : 0, boom: n >= 60 ? 2.6 : n >= 25 ? 1.8 : 0, bfx: 'fire', dmg: d, mt: 1, hit: t => { if (t.type === 'str') return; if (n >= 60) g.burn(u, t); if (n >= 100 && t.type === 'hero' && t.hp < .07 * t.maxhp) { g.fx('exec', t.x, t.z, 1.8); g.die(t, u); } } }); } },
-      { n: 'Funkenstoß', d: 'Ein breiter Funkenschwall, der durch alle Gegner geht und sie verlangsamt.', v: [['Schaden', 'm', 70, 18, { ap: .6 }]], x: 'Verlangsamt um 30 % für 1,5 Sekunden.', cd: 11, mp: 55, r: 8, w: 1.1, k: 'line', pc: 1, ct: .25, ai: 'poke',
-        fire(g, u, x, z) { g.shot(u, 8, x, z, { sp: 13, range: 8, w: 1.1, pierce: 1, dmg: X(this, u, 0), mt: 1, hit: t => g.slow(t, .3, 1.5) }); } },
+        fire(g, u, x, z) { const n = u.heat, d = X(this, u, 0) + 1.2 * n; g.shot(u, 9, x, z, { sp: 17, range: 7.5, w: .55, q: 1, qp: g.t < u.qbT ? .35 : 0, boom: n >= 60 ? 2.6 : n >= 25 ? 1.8 : 0, bfx: 'fire', dmg: d, mt: 1, hit: t => { if (t.type === 'str') return; if (t.sparkT > g.t) { t.sparkT = 0; u.heat += 3; g.fx('fire', t.x, t.z, 1); g.dmg(u, t, .25 * d, 1); if (t.dead) return; } if (n >= 60) g.burn(u, t); if (n >= 100 && t.type === 'hero' && t.hp < .07 * t.maxhp) { g.fx('exec', t.x, t.z, 1.8); g.die(t, u); } } }); } },
+      { n: 'Funkenstoß', d: 'Ein breiter Funkenschwall, der durch alle Gegner geht und sie verlangsamt. Getroffene Champions fangen Funken: Dein nächster Glutschuss auf sie trifft härter und bringt mehr Glut.', v: [['Schaden', 'm', 70, 18, { ap: .6 }]], x: 'Verlangsamt um 30 % für 1,5 Sekunden. Funken halten 4 Sekunden: 25 % mehr Schaden und 3 Glut.', cd: 11, mp: 55, r: 8, w: 1.1, k: 'line', pc: 1, ct: .25, ai: 'poke',
+        fire(g, u, x, z) { g.shot(u, 8, x, z, { sp: 13, range: 8, w: 1.1, pierce: 1, dmg: X(this, u, 0), mt: 1, hit: t => { g.slow(t, .3, 1.5); if (t.type === 'hero') t.sparkT = g.t + 4; } }); } },
       { n: 'Aschenflug', d: 'Ein Satz durch die Luft. Danach läufst du kurz schneller und deine Q ist 10 Sekunden lang verstärkt.', x: '35 % Lauftempo für 2 Sekunden. 10 Sekunden lang: Q ignoriert 35 % Magieschutz und lädt doppelt so schnell.', cd: 20, mp: 45, r: 4.2, w: .7, k: 'dash', ct: 0, ai: 'escape',
         fire(g, u, x, z) { g.fx('smoke', u.x, u.z, 1.2); g.dash(u, x, z, 15, 0); u.hasteT = g.t + 2; u.hasteA = .35; u.qbT = g.t + 10; u.cd[0] *= .5; g.fx('charge', u.x, u.z, 1); } },
       { n: 'Feuerwalze', d: 'Eine riesige Walze aus Glut rollt weit über die Lane.', v: [['Schaden', 'm', 180, 42, { ap: .85, ad: .5 }]], x: 'Verlangsamt um 40 % für 1,5 Sekunden. Jeder getroffene Champion bringt Glut.', cd: 75, mp: 100, r: 15, w: 2.4, k: 'line', pc: 1, ct: .4, ai: 'ult',
@@ -245,11 +245,11 @@ const CH = [
     ] },
   { n: 'Bjarne', t: 'der Bärenritter', role: 'Kämpfer, Nahkampf, ohne Mana', diff: 1, melee: 1, color: '#4a78c8',
     s: { hp: [570, 94], ad: [54, 3.6], ar: [31, 4.2], mr: [32, 1.9], as: [.63, .024], ms: 4.1, range: 1.7, mp: [100, 0], reg: 0 }, start: 0, build: [36, 16, 32, 23, 22, 21],
-    p: ['Winterschlaf', 'Nach 7 Sekunden ohne Schaden heilst du schnell. Jeder Minion, den du tötest, härtet dich dauerhaft.', [], '2,2 % Leben pro Sekunde. Je Minion 0,5 Rüstung und Magieschutz, höchstens 30.'],
+    p: ['Winterschlaf', 'Nach 7 Sekunden ohne Schaden heilst du schnell. Jeder Minion, den du tötest, härtet dich dauerhaft.', [], '1,8 % Leben pro Sekunde. Je Minion 0,5 Rüstung und Magieschutz, höchstens 30.'],
     a: [
-      { n: 'Bärensprint', d: 'Du schüttelst Verlangsamungen ab und läufst schnell. Dein nächster Schlag trifft härter und bringt zum Schweigen.', v: [['Zusatzschaden', 'p', 25, 12, { ad: .3 }]], x: '32 % Lauftempo für 2,5 Sekunden, Stille 1,2 Sekunden.', cd: 9, mp: 0, r: 0, w: 1.7, k: 'self', ct: 0, ai: 'gapbuff',
+      { n: 'Bärensprint', d: 'Du schüttelst Verlangsamungen ab und läufst schnell. Dein nächster Schlag trifft härter und bringt zum Schweigen. Schaden, den Dickes Fell geschluckt hat, kommt dazu.', v: [['Zusatzschaden', 'p', 25, 12, { ad: .3 }]], x: '32 % Lauftempo für 2,5 Sekunden, Stille 0,9 Sekunden.', cd: 9, mp: 0, r: 0, w: 1.7, k: 'self', ct: 0, ai: 'gapbuff',
         fire(g, u) { u.emp = 6; u.empS = g.tag; u.empT = g.t + 4.5; u.hasteT = g.t + 2.5; u.hasteA = .32; u.slowT = 0; u.atkCd = 0; u.wind = 0; g.fx('charge', u.x, u.z, 1); } },
-      { n: 'Dickes Fell', d: 'Du nimmst kurz weniger Schaden und bekommst einen Schild.', v: [['Schild', 's', 60, 15, { maxhp: .07 }]], x: '30 % weniger Schaden für 2,5 Sekunden.', cd: 16, mp: 0, r: 0, w: 1.7, k: 'self', ct: 0, ai: 'shield',
+      { n: 'Dickes Fell', d: 'Du nimmst kurz weniger Schaden und bekommst einen Schild. Was das Fell schluckt, steckt in deinem nächsten Bärensprint-Schlag.', v: [['Schild', 's', 60, 15, { maxhp: .07 }]], x: '30 % weniger Schaden für 2,5 Sekunden.', cd: 16, mp: 0, r: 0, w: 1.7, k: 'self', ct: 0, ai: 'shield',
         fire(g, u) { g.shield(u, X(this, u, 0), 2.5); u.wT = u.grd = g.t + 2.5; u.soak = 0; g.fx('gust', u.x, u.z, 1.4); } },
       { n: 'Klingenwirbel', d: 'Du wirbelst drei Sekunden mit dem Großschwert und kannst dabei laufen.', v: [['Schaden je Drehung', 'p', 19, 6, { ad: .3 }]], x: 'Sieben Drehungen in 3 Sekunden.', cd: 10, mp: 0, r: 0, w: 2.7, k: 'self', ct: 0, ai: 'aura',
         fire(g, u) { const A = this; u.spinT = g.t + 3; g.zone(u, 18, u.x, u.z, 2.7, 0, 3, { fol: 1, tick: .43, on: () => { if (g.t >= u.stunT) g.area(u, u.x, u.z, 2.7, X(A, u, 0), 0); } }); } },
@@ -406,6 +406,7 @@ class Game {
     } else if (t.type === 'hero') {
       const bo = this.bounty(t); t.d++; t.streak = 0; t.respawn = this.t + 6 + t.lvl * 1.7 + Math.min(26, this.t / 40); t.burnT = 0; t.dash = null; t.cast = null; t.emp = 0; t.sh = 0;
       const near = foes.filter(h => t.hurtBy[h.id] > this.t - 10).sort((a, b) => t.hurtBy[b.id] - t.hurtBy[a.id]), k = s && s.type === 'hero' ? s : near[0];
+      for (const h of new Set([k, ...near])) if (h && !h.dead) { if (h.c === 3) { h.cd[1] = 0; h.cd[3] *= .5; this.fx('charge', h.x, h.z, 1); } if (h.c === 11) { h.rs = 0; h.cd[3] = 0; this.fx('charge', h.x, h.z, 1); } }
       if (k) { k.k++; k.streak++; this.gain(k, (this.first ? 300 : 400) + bo); t.earn -= bo; this.xp(k, 60 + 22 * t.lvl); this.ev.push([this.evId++, 'kill', k.id, t.id, this.first ? (k.streak > 2 ? k.streak : 0) : 1, bo, this.tick]); this.first = true; for (const h of near) if (h !== k) { h.as_++; this.gain(h, 180 + Math.round(bo * .3)); this.xp(h, 35 + 12 * t.lvl); } if (this.rule.k && this.sum(k.team, 'k') >= this.rule.k) this.win(k.team, this.rule.k > 1 ? 'kills' : 'blood', t); }
       else this.ev.push([this.evId++, 'kill', 0, t.id, 0, 0, this.tick]);
       this.fx('hdie', t.x, t.z, 1.2, t.team);
@@ -454,7 +455,7 @@ class Game {
     this.ev.push([this.evId++, 'c', u.id, s, Math.round(x * 100) || 0, Math.round(z * 100) || 0, this.tick]);
     if (s < 4 && u.uq.spell && this.t > (u.bladeCd || 0)) { u.bladeCd = this.t + 4; u.blade = this.t + 5; }
     if (s < 4 && u.c === 11) { u.msh = Math.max(u.msh || 0, val(CH[11].p[2][0], u)); u.mshT = this.t + 3; }
-    if (u.c === 8 && s < 4) { u.heat = u.crT > this.t ? Math.min(3, u.heat + 1) : 1; u.crT = this.t + 5; }
+    if (u.c === 8 && s < 4) { u.heat = u.crT > this.t ? Math.min(3, u.heat + 1) : 1; u.crT = this.t + 5; if (u.heat === 3) this.heal(u, .04 * u.maxhp); }
     if (A.ct) u.cast = { s, x, z, t, at: this.t + A.ct }; else { this.tag = s; A.fire(this, u, x, z, t); this.tag = null; }
     return true;
   }
@@ -483,12 +484,12 @@ class Game {
     if (!home && Math.abs(u.x - (u.team ? -1 : 1) * MAP.spawn) < 4 && this.tick % 15 === 0) { this.tag = 'F'; this.dmg(this.units.find(s => s.type === 'str' && s.team !== u.team), u, 260, 1); this.tag = null; }
     if (u.burnT > T && this.tick % 15 === 0) { this.noFx = 1; this.dmg(u.burnBy, u, u.burnD / 2 * 1.25, 1); this.noFx = 0; }
     if (u.emp && T > u.empT) u.emp = 0;
-    if (u.c === 0 && T - u.combat > 8 && u.sh <= 0) { u.sh = .09 * u.maxhp; u.shT = 1e9; }
+    if (u.c === 0 && T - u.combat > 8 && u.sh <= 0) { u.sh = val(CH[0].p[2][0], u); u.shT = 1e9; }
     if (u.c === 0 && u.shT > 1e8 && u.sh > 0 && T - u.combat < .1) u.shT = T + 5;
     if (u.c === 6) { u.flow = Math.min(100, u.flow + Math.min(1, D(u.x - u.lx, u.z - u.lz)) * 2.3); if (T > u.qsT) u.qs = 0; } u.lx = u.x; u.lz = u.z; if (u.c === 7) { u.hist.push([u.x, u.z, u.hp]); if (u.hist.length > 120) u.hist.shift(); }
-    if (u.c === 13) { u.ar = u.ar0 + u.heat * .5; u.mr = u.mr0 + u.heat * .5; if (!home && T - u.hurtAt > 7) u.hp = Math.min(u.maxhp, u.hp + u.maxhp * .022 * DT); }
+    if (u.c === 13) { u.ar = u.ar0 + u.heat * .5; u.mr = u.mr0 + u.heat * .5; if (!home && T - u.hurtAt > 7) u.hp = Math.min(u.maxhp, u.hp + u.maxhp * .018 * DT); }
     if (u.c === 8) { if (T > u.crT) u.heat = 0; const q = u.heat * (7 + .8 * u.lvl); u.ar = u.ar0 + q; u.mr = u.mr0 + q; }
-    if (u.c === 5) { const on = T - u.fightT < 3.5; u.heat = clamp(u.heat + (on ? 1 : -2.5) * DT, 0, 8); const q = Math.floor(u.heat + .001); u.ad = u.ad0 * (1 + .03 * q); u.ar = u.ar0 + q * (2 + .25 * u.lvl); }
+    if (u.c === 5) { const on = T - u.fightT < 3.5; u.heat = clamp(u.heat + (on ? 1.43 : -2.5) * DT, 0, 8); const q = Math.floor(u.heat + .001); u.ad = u.ad0 * (1 + .03 * q); u.ar = u.ar0 + q * (2 + .25 * u.lvl); }
     u.as = u.as0 * (T < u.asT ? 1 + u.asA : 1); u.ms = u.ms0 * (T < u.hasteT ? 1 + u.hasteA : 1) * (T < u.slowT ? 1 - u.slowA : 1);
     if (u.uq.run && T - u.combat > 6) u.ms += .45;
   }
@@ -522,8 +523,8 @@ class Game {
       if (u.invT > this.t) u.invT = 0;
       if (t.type === 'str') a += .45 * u.ap; else a += .12 * u.ap;
       if (u.c === 1 && ++u.hits % 4 === 0) a *= 1.6, crit = 2;
-      if (u.c === 3 && t.type === 'hero' && t.hp < .4 * t.maxhp) a *= 1.3, crit = 2;
-      let sl = 0, sil = 0; if (u.emp && t.type !== 'str') { crit = 2; this.tag = u.empS; if (u.emp === 5) { this.fx('third', t.x, t.z, 1); this.dmg(u, t, X(CH[11].a[1], u, 0), 1); u.mp = Math.min(u.maxmp, u.mp + 45); } else if (u.emp === 6) { a += X(CH[13].a[0], u, 0); sil = 1; this.fx('slam', t.x, t.z, 1.4); } else if (u.emp === 1) { a += X(CH[1].a[2], u, 0); sl = 1; } else if (u.emp === 3) { const sp = X(CH[5].a[0], u, 0); a += sp; this.fx('slam', t.x, t.z, 2.3); for (const e of this.enemies(u)) if (e !== t && e.type !== 'str' && D(e.x - t.x, e.z - t.z) < 2.3 + e.r * .7) this.dmg(u, e, sp + .3 * u.ad, 0); } else if (u.emp === 4) { this.fx('third', t.x, t.z, 1); this.dmg(u, t, X(CH[7].a[2], u, 0), 1); } else a += X(CH[3].a[2], u, 0); u.emp = 0; if (t.dead) return; }
+      if (u.c === 3 && t.type === 'hero') { if (Math.cos(t.face - Math.atan2(t.z - u.z, t.x - u.x)) > .35) a *= 1.2, crit = 2; if (t.hp < .4 * t.maxhp) a *= 1.25, crit = 2; }
+      let sl = 0, sil = 0; if (u.emp && t.type !== 'str') { crit = 2; this.tag = u.empS; if (u.emp === 5) { this.fx('third', t.x, t.z, 1); this.dmg(u, t, X(CH[11].a[1], u, 0), 1); u.mp = Math.min(u.maxmp, u.mp + 45); if (t.type === 'hero') u.cd[3] = Math.max(0, u.cd[3] - 1.5); } else if (u.emp === 6) { a += X(CH[13].a[0], u, 0) + u.soak; u.soak = 0; sil = 1; this.fx('slam', t.x, t.z, 1.4); } else if (u.emp === 1) { a += X(CH[1].a[2], u, 0); sl = 1; } else if (u.emp === 3) { const sp = X(CH[5].a[0], u, 0); a += sp; this.fx('slam', t.x, t.z, 2.3); for (const e of this.enemies(u)) if (e !== t && e.type !== 'str' && D(e.x - t.x, e.z - t.z) < 2.3 + e.r * .7) this.dmg(u, e, sp + .3 * u.ad, 0); if (t.type === 'hero') this.heal(u, .008 * Math.floor(u.heat + .001) * u.maxhp); } else if (u.emp === 4) { this.fx('third', t.x, t.z, 1); this.dmg(u, t, X(CH[7].a[2], u, 0), 1); } else a += X(CH[3].a[2], u, 0); u.emp = 0; if (t.dead) return; }
       const q = u.uq, T = this.t, unit = t.type !== 'str'; let slowIt = 0, extra = 0;
       if (unit) {
         u.atkN = (u.atkN || 0) + 1;
@@ -535,7 +536,7 @@ class Game {
         if (q.swift && (u.hasteT < T || u.hasteA <= .16)) { u.hasteT = T + 1.5; u.hasteA = .16; }
       }
       const land = () => {
-        if (u.c === 10) this.quill(t); this.dmg(u, t, a, 0, crit); if (sl) this.slow(t, .35, 1.5); if (slowIt) this.slow(t, slowIt, 1); if (sil) this.silence(t, 1.2);
+        if (u.c === 10) this.quill(t); this.dmg(u, t, a, 0, crit); if (sl) this.slow(t, .35, 1.5); if (slowIt) this.slow(t, slowIt, 1); if (sil) this.silence(t, .9);
         if (extra && !t.dead) { this.tag = null; this.dmg(u, t, extra, 0, 1); }
         if (q.cleave && unit) { const sp = u.ad * (CH[u.c].melee ? .45 : .25); this.fx('hit', t.x, t.z, .9, u.id); for (const e of this.enemies(u)) if (e !== t && e.type !== 'str' && D(e.x - t.x, e.z - t.z) < 2.2 + e.r * .7) this.dmg(u, e, sp, 0, 3); }
       };
@@ -572,7 +573,7 @@ class Game {
     if (!t) { u.tgt = 0; u.ramp = 0; return; } if (t.id !== u.tgt) { u.tgt = t.id; u.ramp = 0; u.atkCd = Math.max(u.atkCd, .35); }
     if (u.atkCd <= 0) { u.atkCd = 1.15; const a = t.type === 'min' ? t.maxhp * [.45, .7, .16][t.k] * (1 + (t.ar || 0) / 100) : (u.ad + 9 * this.t / 60) * (1 + .4 * u.ramp); if (t.type === 'hero') u.ramp = Math.min(8, u.ramp + 1); this.bolt(u, t, 2, 15, a); this.fx('tshot', u.x, u.z, 1, u.team); }
   }
-  pet(u) { if (this.t > u.end) return this.die(u); if (u.atkCd > 0) u.atkCd -= DT; if (this.t < u.stunT) return; let t = this.near(u, u.range, x => x.type === 'hero'); if (!t) t = u.tgt && this.canT(u, this.get(u.tgt)) && this.inR(u, this.get(u.tgt)) ? this.get(u.tgt) : this.near(u, u.range); u.tgt = t ? t.id : 0; if (t && this.inR(u, t)) this.attack(u, t, 0); else u.wind = 0; }
+  pet(u) { if (this.t > u.end) return this.die(u); if (u.atkCd > 0) u.atkCd -= DT; if (this.t < u.stunT) return; const O = this.heroes[u.own - 1]; u.as = u.as0 * (this.t < (u.asT || 0) ? 1.6 : 1); let t = this.near(u, this.t - (O.hitHero ?? -99) < 4 ? u.range : 3, x => x.type === 'hero'); if (!t) t = u.tgt && this.canT(u, this.get(u.tgt)) && this.get(u.tgt).type !== 'hero' && this.inR(u, this.get(u.tgt)) ? this.get(u.tgt) : this.near(u, u.range, x => x.type !== 'hero'); u.tgt = t ? t.id : 0; if (t && this.inR(u, t)) this.attack(u, t, 0); else u.wind = 0; }
   /* Minions sind feste Körper: Wer angreift, steht; wer läuft, weicht aus. */
   separate() {
     const M = this.units.filter(u => u.type === 'min' && !u.dead);
@@ -599,7 +600,7 @@ class Game {
       this.qk = s.q ? s.own : null; this.qp = s.qp || 0;
       if (best) { s.done = 1; if (s.boom) { this.fx(s.bfx, best.x, best.z, s.boom); this.area(s.own, best.x, best.z, s.boom, s.dmg, s.mt, s.hit); } else { this.fx('bhit', best.x, best.z, .8, s.k); this.dmg(s.own, best, s.dmg, s.mt); if (s.hit && !best.dead) s.hit(best); } }
       this.qk = null; this.qp = 0;
-      if (s.go > s.range || Math.abs(s.x) > 58) { if (s.ret && !s.back) { s.back = 1; s.go = -80; s.dmg = s.ret; s.sp = s.retSp || 16; s.hits = new Set(); } else s.done = 1; }
+      if (s.go > s.range || Math.abs(s.x) > 58) { if (s.ret && !s.back) { s.back = 1; s.hit = s.hitB || s.hit; s.go = -80; s.dmg = s.ret; s.sp = s.retSp || 16; s.hits = new Set(); } else s.done = 1; }
     }
     this.tag = null; this.shots = this.shots.filter(s => !s.done);
   }
