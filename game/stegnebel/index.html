@@ -4,12 +4,13 @@
 <div id="oben"><div class="seite" id="s0"><b></b><p><i></i><i></i><i></i></p></div><strong id="zeit"></strong><div class="seite fremd" id="s1"><b></b><p><i></i><i></i><i></i></p></div></div>
 <div id="ecke"><span id="ping"></span><button id="b-nah" aria-pressed="false">Nah ansehen</button><button id="b-menu">Menü</button></div>
 <div id="meld" role="status"></div><div id="weg" hidden role="status">Verbindung unterbrochen, das Spiel wartet kurz …</div>
-<aside id="hilfe"><p><kbd>Rechtsklick</kbd> laufen</p><p><kbd>Q</kbd><kbd>W</kbd><kbd>E</kbd><kbd>R</kbd> zaubern</p><p><kbd>V</kbd> nah ansehen</p><p><kbd>Mausrad</kbd> Zoom</p></aside>
-<footer><div id="ab"></div></footer>
+<aside id="hilfe"><p><kbd>Rechtsklick</kbd> laufen, auf Gegner angreifen</p><p><kbd>A</kbd> Angriffslauf <kbd>S</kbd> Stopp <kbd>C</kbd> Reichweite</p><p><kbd>Q</kbd><kbd>W</kbd><kbd>E</kbd><kbd>R</kbd> zaubern <kbd>D</kbd><kbd>F</kbd> Beschwörerzauber</p><p><kbd>V</kbd> nah ansehen</p><p><kbd>Mausrad</kbd> Zoom</p></aside>
+<div id="hin" role="status"></div><div id="pfeil" hidden aria-hidden="true"><svg viewBox="0 0 36 36"><path d="M8 4l22 14L8 32l6-14z" fill="#cf8bff" stroke="#1d1228" stroke-width="2"/></svg></div><footer><div id="ab"></div></footer>
 <section class="tafel" id="t-start" hidden><h1>Stegnebel</h1><p class="sub">1 gegen 1 mit der Laternenhexe. Wer zuerst drei Runden gewinnt, siegt.</p>
 <h2>Gegen einen Freund</h2><button id="b-neu" class="stark">Raum erstellen</button><form id="f-join"><input id="code" maxlength="5" autocomplete="off" spellcheck="false" placeholder="Code" aria-label="Raum-Code"><button>Beitreten</button></form><p id="hinw" role="status"></p>
 <h2>Gegen den Computer</h2><div class="zwei"><button id="b-b0">Leicht</button><button id="b-b1">Schwer</button></div>
 <h2>Allein</h2><button id="b-ub">Üben mit Strohpuppen</button><button id="b-back" class="leise">Zurück zu Nebelsteg</button></section>
+<section id="zauber" aria-label="Beschwörerzauber"><h2>Beschwörerzauber</h2><div id="z-l"></div><p id="z-d"></p></section>
 <section class="tafel mitte" id="t-warte" hidden><h2>Dein Raum-Code</h2><strong id="w-c"></strong><p id="w-h"></p><button id="b-kop" class="stark">Code kopieren</button><button id="b-wz" class="leise">Abbrechen</button></section>
 <section class="tafel mitte" id="t-pause" hidden><h2>Menü</h2><p>Im 1 gegen 1 läuft der Kampf weiter.</p><button id="b-weiter" class="stark">Weiterspielen</button><button id="b-auf">Beenden und zum Startmenü</button></section>
 <section class="tafel mitte" id="t-ende" hidden><h1 id="e-t"></h1><p id="e-s"></p><p id="e-w" role="status"></p><button id="b-rev" class="stark">Revanche</button><button id="b-em">Zum Startmenü</button></section>
