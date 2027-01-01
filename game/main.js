@@ -360,7 +360,7 @@ function tickGame(now, dt) {
 }
 function lost(v) { v = v || null; if (v === stall) return; stall = v; if (v) message('Verbindung unterbrochen', 'Die Verbindung zu ' + v + ' ist weg. Das Spiel verbindet neu …', [['Partie verlassen', leave]]); else $('msg').hidden = true; }
 function frame(now) {
-  requestAnimationFrame(frame); let dt = Math.min((now - prev) / 1000, .1); prev = now; if (!(dt > 0)) return; wantLock(); const N = performance.now(); fps += (1 / dt - fps) * .05;
+  requestAnimationFrame(frame); let dt = Math.min((now - prev) / 1000, .1); prev = now; if (!(dt > 0) || window.__steg) return; wantLock(); const N = performance.now(); fps += (1 / dt - fps) * .05;
   if (G && (screen === 'hud' || screen === 'end')) {
     const S = tickGame(N, dt); if (!S || !G) return; cur = S; if (live()) { ui.mouse = view.ground(ui.mx, ui.my); const m = 14; ui.edge = view.lock ? null : [ui.mx < m ? -1 : ui.mx > innerWidth - m ? 1 : 0, ui.my < m ? 1 : ui.my > innerHeight - m ? -1 : 0]; if (rdn && N - rlast > 110) { rlast = N; order(false); } const foe = vm && hovEl ? 0 : view.pick(S, ui.mx, ui.my); ui.hov = foe; if (ui.tgt && !view.where(ui.tgt, S)) ui.tgt = 0; if (foe !== G.hov) { G.hov = foe; document.body.classList.toggle('foe', !!foe); curEl.classList.toggle('foe', !!foe); } } else { ui.edge = null; }
     view.update(S, dt, ui); if (screen === 'hud') { hud(S); minimap(S); if (S.o >= 0) { G.over = S.o; G.end = (G.end || 0) + dt; if (G.end > 3.2) finish(S); } }
@@ -383,6 +383,10 @@ addEventListener('keydown', e => {
   d.innerHTML = Array.from({ length: 45 }, () => `<i style="left:${Math.random() * 96}%;animation-delay:${(Math.random() * 2.2).toFixed(2)}s;font-size:${28 + Math.random() * 36 | 0}px">🦆</i>`).join('') + '<b>Gabriel ist offiziell der größte Noob im Nebel</b>';
   document.body.appendChild(d); Snd.init(); Snd.play('click', .7); setTimeout(() => d.remove(), 5500);
 });
+/* Zweites Spiel: läuft in einem eigenen Rahmen über dem Menü, Nebelsteg pausiert so lange */
+function stegAuf() { if (window.__steg) return; const f = document.createElement('iframe'); f.src = 'stegnebel/index.html'; f.title = 'Stegnebel'; f.allow = 'autoplay; fullscreen'; f.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;z-index:9999;background:#13211f'; f.onload = () => f.contentWindow.focus(); document.body.append(f); window.__steg = f; if (Snd.on) Snd.c.suspend(); }
+addEventListener('message', e => { if (e.data === 'stegnebel-zu' && window.__steg && e.source === window.__steg.contentWindow) { window.__steg.remove(); window.__steg = null; prev = performance.now(); if (Snd.on) Snd.c.resume(); } });
+$('b-steg').onclick = stegAuf;
 window.NB = { get G() { return G; }, get cur() { return cur; }, view, L, cmd, cast, begin, tryStart, finish, ui, get net() { return net; } };
 show('menu'); requestAnimationFrame(t => { prev = t; frame(t); $('load').style.opacity = 0; setTimeout(() => $('load').remove(), 600); });
 }

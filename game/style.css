@@ -195,3 +195,5 @@ span.sh,p.sh{display:block;margin-top:8px;font-size:14px;color:var(--soft)}.sh k
 #egg b{max-width:80vw;text-align:center;font-size:clamp(28px,4.4vw,60px);color:var(--gold);background:rgba(42,20,36,.92);border:3px solid var(--gold);border-radius:18px;padding:18px 30px;animation:egg-pop .5s ease-out}
 @keyframes egg-fall{to{transform:translateY(calc(100vh + 140px)) rotate(380deg)}}
 @keyframes egg-pop{from{transform:scale(.3);opacity:0}70%{transform:scale(1.08)}}
+
+#b-steg{position:fixed;top:18px;right:calc(2vw + 290px);z-index:2;font-weight:700;border-color:#c7ee63}
