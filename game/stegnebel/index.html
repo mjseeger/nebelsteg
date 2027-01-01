@@ -1,7 +1,16 @@
 <!doctype html><html lang="de"><head><meta charset="utf-8"><title>Stegnebel</title><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="stil.css"></head><body>
-<canvas id="c" aria-label="Testarena"></canvas><div id="num" aria-hidden="true"></div>
+<canvas id="c" aria-label="Kampfarena"></canvas><div id="rot" aria-hidden="true"></div><div id="num" aria-hidden="true"></div>
 <div id="lade"><h1>Stegnebel</h1><p id="ltxt">Die Laternenhexe wird geladen</p></div>
-<header><button id="b-back">Zurück zu Nebelsteg</button><p id="name"><b>Die Laternenhexe</b><span>Champion 1</span></p><button id="b-nah" aria-pressed="false">Nah ansehen</button></header>
-<aside id="hilfe"><p><kbd>Rechtsklick</kbd> laufen</p><p><kbd>V</kbd> nah ansehen</p><p><kbd>Mausrad</kbd> Zoom</p><p><kbd>T</kbd> Tod <kbd>J</kbd> Jubel</p></aside>
+<div id="oben"><div class="seite" id="s0"><b></b><p><i></i><i></i><i></i></p></div><strong id="zeit"></strong><div class="seite fremd" id="s1"><b></b><p><i></i><i></i><i></i></p></div></div>
+<div id="ecke"><span id="ping"></span><button id="b-nah" aria-pressed="false">Nah ansehen</button><button id="b-menu">Menü</button></div>
+<div id="meld" role="status"></div><div id="weg" hidden role="status">Verbindung unterbrochen, das Spiel wartet kurz …</div>
+<aside id="hilfe"><p><kbd>Rechtsklick</kbd> laufen</p><p><kbd>Q</kbd><kbd>W</kbd><kbd>E</kbd><kbd>R</kbd> zaubern</p><p><kbd>V</kbd> nah ansehen</p><p><kbd>Mausrad</kbd> Zoom</p></aside>
 <footer><div id="ab"></div></footer>
-<script src="../lib/three.min.js"></script><script src="../sound.js"></script><script src="weg2/daten.js"></script><script src="weg2/hero.js"></script><script src="welt.js"></script><script src="effekte.js"></script><script src="spiel.js"></script></body></html>
+<section class="tafel" id="t-start" hidden><h1>Stegnebel</h1><p class="sub">1 gegen 1 mit der Laternenhexe. Wer zuerst drei Runden gewinnt, siegt.</p>
+<h2>Gegen einen Freund</h2><button id="b-neu" class="stark">Raum erstellen</button><form id="f-join"><input id="code" maxlength="5" autocomplete="off" spellcheck="false" placeholder="Code" aria-label="Raum-Code"><button>Beitreten</button></form><p id="hinw" role="status"></p>
+<h2>Gegen den Computer</h2><div class="zwei"><button id="b-b0">Leicht</button><button id="b-b1">Schwer</button></div>
+<h2>Allein</h2><button id="b-ub">Üben mit Strohpuppen</button><button id="b-back" class="leise">Zurück zu Nebelsteg</button></section>
+<section class="tafel mitte" id="t-warte" hidden><h2>Dein Raum-Code</h2><strong id="w-c"></strong><p id="w-h"></p><button id="b-kop" class="stark">Code kopieren</button><button id="b-wz" class="leise">Abbrechen</button></section>
+<section class="tafel mitte" id="t-pause" hidden><h2>Menü</h2><p>Im 1 gegen 1 läuft der Kampf weiter.</p><button id="b-weiter" class="stark">Weiterspielen</button><button id="b-auf">Beenden und zum Startmenü</button></section>
+<section class="tafel mitte" id="t-ende" hidden><h1 id="e-t"></h1><p id="e-s"></p><p id="e-w" role="status"></p><button id="b-rev" class="stark">Revanche</button><button id="b-em">Zum Startmenü</button></section>
+<script src="../lib/three.min.js"></script><script src="../lib/peerjs.min.js"></script><script src="../sound.js"></script><script src="../net.js"></script><script src="weg2/daten.js"></script><script src="weg2/hero.js"></script><script src="welt.js"></script><script src="effekte.js"></script><script src="kampf.js"></script><script src="spiel.js"></script></body></html>

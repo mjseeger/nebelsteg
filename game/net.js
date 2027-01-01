@@ -8,7 +8,7 @@ class Net {
   again(p) { p.on('disconnected', () => { if (!this.dead && !p.destroyed) setTimeout(() => { if (!this.dead && !p.destroyed && p.disconnected) p.reconnect(); }, 1500); }); }
   /* Gastgeber: S = verbundene Gäste, jeder behält über seine cid nach einem Abbruch seinen Platz */
   host() {
-    this.isHost = true; this.dead = false; this.code = Net.code(); const p = this.p = this.peer('nebelsteg-' + this.code.toLowerCase()); this.again(p);
+    this.isHost = true; this.dead = false; this.code = Net.code(); const p = this.p = this.peer((Net.pre || 'nebelsteg-') + this.code.toLowerCase()); this.again(p);
     p.on('open', () => this.state('wait')); p.on('error', e => { if (this.dead) return; if (e.type === 'unavailable-id') { p.destroy(); return this.host(); } if (!this.S.some(s => this.live(s))) this.state('fail', Net.why(e)); });
     p.on('connection', c => c.on('open', () => {
       const cid = String(c.metadata && c.metadata.cid || c.peer).slice(0, 40); let s = this.S.find(s => s.cid === cid);
@@ -23,7 +23,7 @@ class Net {
     this.re = setInterval(() => { if (this.ever && !this.live() && !this.dead && performance.now() - (this.dt || 0) > 4000) this.dial(); }, 1000);
     this.to = setTimeout(() => { if (!this.ever && !this.dead) this.state('fail', 'Es kam keine Verbindung zustande. Prüft den Code. Manche Firmen- oder Uni-Netze blockieren Direktverbindungen, dann hilft ein Handy-Hotspot.'); }, 20000);
   }
-  dial() { this.dt = performance.now(); if (this.p.destroyed || this.p.disconnected) return; if (this.c) { const o = this.c; this.c = null; try { o.close(); } catch (e) { } } this.use(this.p.connect('nebelsteg-' + this.code.toLowerCase(), { reliable: false, serialization: 'json', metadata: { cid: this.cid } })); }
+  dial() { this.dt = performance.now(); if (this.p.destroyed || this.p.disconnected) return; if (this.c) { const o = this.c; this.c = null; try { o.close(); } catch (e) { } } this.use(this.p.connect((Net.pre || 'nebelsteg-') + this.code.toLowerCase(), { reliable: false, serialization: 'json', metadata: { cid: this.cid } })); }
   use(c) { this.c = c; c.on('open', () => { if (this.c !== c) return; this.last = performance.now(); this.ever = true; clearTimeout(this.to); this.state('on'); }); c.on('data', d => { if (this.c !== c || !d || typeof d !== 'object') return; if (d.full) { this.state('fail', 'Der Raum ist schon voll.'); return; } this.last = performance.now(); this.cb.data && this.cb.data(d); }); }
   live(s) { const q = s || this; return !!(q.c && q.c.open && performance.now() - q.last < 2500); }
   send(d, s) { const c = (s || this).c; if (!c || !c.open) return; const ch = c.dataChannel; if (ch && ch.bufferedAmount > 48000) return; try { c.send(d); } catch (e) { } }
