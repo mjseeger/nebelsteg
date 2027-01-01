@@ -6,11 +6,10 @@
 #lade{position:fixed;inset:0;z-index:9;display:grid;place-content:center;text-align:center;background:#13211f;transition:opacity .5s}#lade h1{font:400 64px Metamorphous,serif;color:#d6f58a}#lade.weg{opacity:0;pointer-events:none}
 button{font:inherit;color:inherit;background:#22302bee;border:1px solid #4d6152;border-radius:10px;padding:9px 16px;cursor:pointer}button:hover{background:#31443bee}button:focus-visible{outline:3px solid #d6f58a;outline-offset:2px}button[aria-pressed=true]{background:#c7ee63;border-color:#c7ee63;color:#17230f}
 header{position:fixed;top:16px;left:16px;right:16px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;pointer-events:none}header>*,footer button{pointer-events:auto}
-#wahl{display:flex;gap:6px;background:#17231fd9;padding:6px;border-radius:14px}#wahl button{display:grid;border-color:transparent;padding:6px 18px;text-align:center}#wahl b{font-weight:800;font-size:18px}#wahl span{font-size:14px;opacity:.85}
+#name{margin:0;display:grid;text-align:center;background:#17231fd9;padding:8px 24px;border-radius:14px}#name b{font-weight:800;font-size:20px}#name span{font-size:14px;opacity:.85}
 #hilfe{position:fixed;left:16px;bottom:16px;font-size:15px;display:grid;gap:5px;color:#d3d8c6;text-shadow:0 1px 3px #000}kbd{font:800 13px 'Alegreya Sans';background:#22302b;border:1px solid #4d6152;border-radius:5px;padding:1px 7px;margin-right:4px}
 footer{position:fixed;bottom:16px;left:0;right:0;display:flex;justify-content:center;pointer-events:none}#ab{display:flex;gap:10px}
 .ab{position:relative;width:72px;height:72px;border-radius:12px;border:2px solid #7c8f62;background:#1a2823;overflow:hidden;padding:0;pointer-events:auto}.ab svg{width:100%;height:100%;display:block}.ab b{position:absolute;left:6px;bottom:2px;font-weight:800;font-size:17px;text-shadow:0 0 4px #000,0 0 4px #000}.ab i{position:absolute;inset:0;background:#0b1411cc;transform-origin:bottom;transform:scaleY(0)}.ab em{position:absolute;inset:0;display:grid;place-content:center;font:800 24px 'Alegreya Sans'}
-#sieg{position:absolute;right:16px;bottom:0;text-align:right;display:grid;gap:8px}#sieg div{display:flex;gap:6px}
 #num span{position:fixed;left:0;top:0;font-weight:800;font-size:24px;color:#eaffb0;text-shadow:0 2px 0 #1c2a12,0 0 5px #000;pointer-events:none}.hp{position:fixed;left:0;top:0;width:74px;height:8px;background:#0d1512;border:1px solid #000;border-radius:3px;pointer-events:none}.hp i{display:block;height:100%;background:#e2694a;border-radius:2px}
 body.nah #hilfe,body.nah .hp{display:none}
-@media(max-width:1000px){#hilfe{display:none}#sieg{bottom:88px}#wahl span{display:none}}
+@media(max-width:1000px){#hilfe{display:none}}
