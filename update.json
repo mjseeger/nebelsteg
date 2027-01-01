@@ -1,6 +1,6 @@
 {
-"version": "1.31.0",
-"ref": "31fcc0b9f3a30040cbb13c1e7489c6bc9f16cdbd",
+"version": "1.32.0",
+"ref": "28566d0cd9d153a6f53de3c9dbd0ab012314ced6",
 "shell": 1,
 "files": {
 "welt.js": "2e1c075146ded069ca9f47707ac2a14e0113e733e6c2999ab3d0d82bbe302807",
@@ -13,7 +13,7 @@
 "icons.js": "dfefa91b1066886ffc1df11596fa0a44a8bc9ae8aa4c115fba523f939d303a91",
 "tower.js": "f4b4cc4f7b95a2f410714b05479d90ef0bab65c34d03122bddbd68f7d16cb138",
 "rank.js": "cf7ba301bec8a1123ddecc79662fd6d9690f86db4dc4a04e13681b57220e59ea",
-"notes.js": "86e8be8111fea1eed49bc27a8d9df74010a801cea6f02badf6433f8dbed8860c",
+"notes.js": "4049348b2325dc5328be693e2f17f7952fdf98f4170497e8d0dad0ead7e1e640",
 "vfx.js": "c759c9b354750db4fa2a5d476546efd125a1c155de4e2bb91b036466924ae347",
 "tiers.js": "1e92badd4b0efb710c230fb98fea0107d89de39568bd4a5abdeee5ce9f3f9fd8",
 "sound.js": "f7c8344d05c8e08537528f63de361d487b540d33c458e198a3822e0369f370f9",
@@ -142,14 +142,11 @@
 "lib/metamorphous-latin-400-normal.woff2": "8254a00416dd6f08b633e72eaa427edbc4142a5046ed83914ea7796ec946d670",
 "lib/three.min.js": "170c6789f43217c96b3170f4b42fafe135de7f7cd48497a4218f9757ee1d49fa",
 "stegnebel/welt.js": "6106a62d753feab7757c65ed12d3a08096fcf438684a3423b513af4f6d24a437",
-"stegnebel/effekte.js": "623604842a767b73ee00aa5195b629d40a26ded8a23f9bef365b323eaeea4211",
-"stegnebel/spiel.js": "95d3a976b18a593efda1e06a8a94a54a87ca7cdfd6ac49fc981242173d2d3713",
-"stegnebel/stil.css": "f865b67937e5a3dc731386f6adb4fef0d65babd6599119acfc3fced9600b773a",
-"stegnebel/index.html": "14a661648ef32f590392e208ee95ea85c41e75ec01953b9eac6b70879f8e420c",
-"stegnebel/weg1/model.js": "939be42a8a5f331a445f687ec0aca01bacdbfe340c4b4faf52eeeed665f7c98f",
-"stegnebel/weg1/core.js": "1103cb014d11b050ec700427a7e7e8983f6be990595c5bc5c18bb5aeae1feb9a",
-"stegnebel/weg1/hero.js": "f51e890721206123063e2bc16a2d35fd250c8648ad6e7be84b9a915ec873238b",
-"stegnebel/weg2/daten.js": "ecea8d2e6f4196ad853a8029f3b1febb073086e4f3de7bd4394ffddde05a938f",
-"stegnebel/weg2/hero.js": "46400d271471a08cb50f98afd342ee3207e0cc2d79d699cc5091664bbd6b2f32"
+"stegnebel/effekte.js": "923f0bae884a64974a54d8d3f44c75c32bef29af5ae186e6c4777b522d8ef5f6",
+"stegnebel/spiel.js": "7a27f0225fef73aeeb8b147fa01e292dbd69701439fd130687d52caed765b51d",
+"stegnebel/stil.css": "bf8f212aa7dc280fc1e865ac2caec2db23939345bef6016f8aa4a4b7bdbb320c",
+"stegnebel/index.html": "8f9e9093d72a1ae25ea0e349faa4e86fb2af50a312f37e4f78ef6dd1c515ae61",
+"stegnebel/weg2/daten.js": "d403c4ddac305549f00289f60e79c7b97e90d4e67a020bc346948008052ac1f3",
+"stegnebel/weg2/hero.js": "28ff5a8466bc9e132b1398e9586651b92a733f6cc6b53ed44fe6ce8ab17919c2"
 }
 }
