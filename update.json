@@ -1,6 +1,6 @@
 {
-"version": "1.36.0",
-"ref": "1fe9621ed541727123d625f07ee4c0cd9acce2cf",
+"version": "1.37.0",
+"ref": "f0db76ac4e29df40251ba6023ae6ada9b8c5ca04",
 "shell": 1,
 "files": {
 "welt.js": "2e1c075146ded069ca9f47707ac2a14e0113e733e6c2999ab3d0d82bbe302807",
@@ -15,7 +15,7 @@
 "lumi_figur.js": "a4bb9ca56204ce8c03cd499996024c585e0af1705f1a1eda44bdd4855a3b434f",
 "rank.js": "cf7ba301bec8a1123ddecc79662fd6d9690f86db4dc4a04e13681b57220e59ea",
 "lumi_vfx.js": "58e1eab5ac6013f8db6585a1b49f298dacc449f446bdf4cb5caf4d188e697172",
-"notes.js": "d80c40120a2b98232c1aad7362ceaee52f7a3bd939b71f8975342fde766e3991",
+"notes.js": "06f74cb3243dde06e93f95567cdf6e931d942904a0853b8de41e0fa8e08a3e10",
 "vfx.js": "2587ac48e0c9103d303491934e636c9a703d2ae6ac50cb1882b1a5fc25c03132",
 "tiers.js": "3c3cdfcafe78184b9c8b8873ed5cc36ce5cd356c203c2b139fa427faa715847c",
 "sound.js": "6b8b2c125e61c96b6f552a1570b4f4d8620112637b667e28b1feb8afd18135b4",
@@ -145,11 +145,11 @@
 "lib/alegreya-sans-latin-800-normal.woff2": "93e1e6c3b5ee009ad7ea835a9f2a49a2503644ecca8a0f0c15e27487fb43a75d",
 "lib/metamorphous-latin-400-normal.woff2": "8254a00416dd6f08b633e72eaa427edbc4142a5046ed83914ea7796ec946d670",
 "lib/three.min.js": "170c6789f43217c96b3170f4b42fafe135de7f7cd48497a4218f9757ee1d49fa",
-"stegnebel/regeln.js": "ec1a6778d4ae78be6569a0e3796daed45be4cd7bdf8594851af3b0ec401a6bc4",
-"stegnebel/spiel.js": "741d9e4d8819e4e7c477bfffa58d3227586510d3a03de4bacc554bfee5bcb880",
-"stegnebel/stil.css": "a89628f34d278b7b34ebc48f18967675d2a6cd797150e0cb96934b07a828ac85",
-"stegnebel/index.html": "1c041075104239fb9daf7049fd155f03181a49cb32758f5f12c5e97ca104362a",
-"stegnebel/bild.js": "7a92a8118965666e00692abc3e030913691eb5fd4fddc50e0c4e54ad07168009",
+"stegnebel/regeln.js": "051c1ff8a0143e2fbc8897150df9555d70305f7ce13ce6f727ac311939ef438c",
+"stegnebel/spiel.js": "33c598838376078d9c4d69dfb90690127a687083e6e12dcead14651e848ec945",
+"stegnebel/stil.css": "7479a102dee977edd2223ae70fa73730c5addf28cd588c080ad277eda79a84f5",
+"stegnebel/index.html": "c95061384a6e8565fa8d38105a9916137f8da8df5900fceb12b38f5e44436401",
+"stegnebel/bild.js": "f7da978a62bc4a9627489347bfb86c51db5f54eda8f5e51836e74eb5bca5c346",
 "stegnebel/symbole.js": "2c3017483448297b909a2cf5b86da5a9b374c0a1ce2d97e96a729f8cddb7ed9e"
 }
 }
