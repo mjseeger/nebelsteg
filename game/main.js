@@ -5,7 +5,7 @@ const $ = id => document.getElementById(id), app = window.nebelsteg || null;
 const store = { get(k, d) { try { const v = JSON.parse(localStorage.getItem('nebelsteg.' + k)); return v ?? d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('nebelsteg.' + k, JSON.stringify(v)); } catch (e) { } } };
 const KEYS = ['Q', 'W', 'E', 'R', 'D', 'F'], esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
 const view = new View($('gl'), $('ov')); const faces = view.portraits();
-const cfg = Object.assign({ sfx: 70, mus: 35, q: 2, shake: true, champ: 1, diff: 1, mode: 1, rule: 'schnell', sens: 100, cur: 32, hold: true, qc: [0, 0, 0, 0, 1, 1], name: '' }, store.get('cfg', {})); const save = () => store.set('cfg', cfg), VER = '1.30'; cfg.champ = Math.min(cfg.champ, Sim.CH.length - 1);
+const cfg = Object.assign({ sfx: 70, mus: 35, q: 2, shake: true, champ: 1, diff: 1, mode: 1, rule: 'schnell', sens: 100, cur: 32, hold: true, qc: [0, 0, 0, 0, 1, 1], name: '' }, store.get('cfg', {})); const save = () => store.set('cfg', cfg), VER = '1.35'; cfg.champ = Math.min(cfg.champ, Sim.CH.length - 1);
 Snd.sfx = cfg.sfx / 100; Snd.mus = cfg.mus / 100; view.noShake = !cfg.shake; view.setQuality(cfg.q);
 
 /* ---------- Bildschirme ---------- */

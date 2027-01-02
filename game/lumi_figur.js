@@ -24,7 +24,7 @@ void main(){ vU=uv; vB=position; vec3 objectNormal=normal; vec3 transformed=posi
 #include <skinnormal_vertex>
 #include <skinning_vertex>
 vN=normalize(normalMatrix*objectNormal); vec4 mv=modelViewMatrix*vec4(transformed,1.); vP=mv.xyz; gl_Position=projectionMatrix*mv; }`;
-  const FS = `uniform sampler2D map; uniform float uGlow; uniform float uFlash; uniform float uLift; uniform float uProp; uniform sampler2D uFace; uniform float uMien; uniform vec3 uZau; uniform float uFremd; varying vec2 vU; varying vec3 vN; varying vec3 vP; varying vec3 vB;
+  const FS = `uniform sampler2D map; uniform float uGlow; uniform float uFlash; uniform float uLift; uniform float uProp; uniform sampler2D uFace; uniform float uMien; uniform vec3 uZau; uniform vec3 uTint; uniform float uOp; uniform float uSkin; uniform float uFremd; varying vec2 vU; varying vec3 vN; varying vec3 vP; varying vec3 vB;
 void main(){ vec3 c=texture2D(map,vU).rgb; float auge=0.;
   if(uProp<.5 && abs(vB.z)<.099 && vB.y>1.861 && vB.y<2.009 && vB.x>.07 && vB.x<(vB.y<1.915?.17:.1425)){ vec2 f=vec2((.1-vB.z)/.2,(vB.y-1.86)/.15); vec4 g4=textureLod(uFace,vec2((f.x+uMien)/5.,f.y),0.); c=mix(c,pow(clamp(g4.rgb/max(g4.a,.004),0.,1.),vec3(2.2)),g4.a); auge=g4.a; } vec3 n=normalize(vN); if(!gl_FrontFacing) n=-n; vec3 v=normalize(-vP);
   float lu=dot(c,vec3(.3,.59,.11)); c=mix(vec3(lu),c,1.42); c=max(c,0.); c=pow(c,vec3(uLift));
@@ -37,7 +37,9 @@ void main(){ vec3 c=texture2D(map,vU).rgb; float auge=0.;
   vec3 hc=mix(vec3(.43,.42,.60),vec3(.80,.82,.84),a)*mix(.62,1.,tief)*pow(lu,2.2); hc=mix(hc,vec3(.52,.50,.70),.35*smoothstep(1.97,1.90,vB.y)); hc+=vec3(.26,.27,.24)*ring*a; o=mix(o,hc,ha*.95); o=mix(o,c*mix(vec3(.60,.52,.66),vec3(.97),a)+vec3(.05)*b,wh*.8*(1.-uProp)*(1.-ha)*(1.-auge));
   float fr=1.-max(dot(n,v),0.); float rim=smoothstep(.62,.74,fr)*smoothstep(-.1,.5,n.y*.75+n.x*.45); o+=(c*.6+vec3(.035,.04,.028))*rim*(1.-.8*smoothstep(.45,.75,lu));
   float lime=smoothstep(.16,.34,c.g-c.b)*smoothstep(.0,.10,c.g-c.r*mix(.93,.80,uProp))*smoothstep(mix(.22,.42,uProp),mix(.42,.56,uProp),c.g); vec3 g=uZau*(.45+.75*smoothstep(.1,.75,lu)); o=mix(o,mix(c,g,mix(.82,1.,uFremd))*(.88+min(uGlow,2.)*.22),lime);
-  o=mix(o,vec3(1.),uFlash); gl_FragColor=vec4(o,1.);
+  { vec4 diffuseColor=vec4(o,1.); ${SKIN_GLSL} o=mix(diffuseColor.rgb,o,lime); }
+  o*=uTint*1.04; o=mix(o,vec3(1.),uFlash); gl_FragColor=vec4(o,uOp);
+  #include <tonemapping_fragment>
   #include <colorspace_fragment>
 }`;
   const IVS = `#include <common>
@@ -74,10 +76,10 @@ vec4 p=projectionMatrix*modelViewMatrix*vec4(transformed,1.); vec3 n=normalize(n
     const t = new T.CanvasTexture(c); t.colorSpace = T.NoColorSpace; t.premultiplyAlpha = true; t.generateMipmaps = false; t.minFilter = T.LinearFilter; return t;
   }
   const ease = t => t * t * (3 - 2 * t);
-  window.Weg2 = { async make() {
-    const D = window.Weg2Daten, [th, ts, tb] = await Promise.all([texOf(D.hero.t), texOf(D.stab.t), texOf(D.besen.t)]);
-    const root = new T.Group(), inner = new T.Group(); root.add(inner); const inks = [], mats = [], res = new T.Vector2(1280, 720); let px = 1.3; const zau = new T.Vector3(.42, .95, .05);
-    const miene = merk('miene', gesicht), mat = (map, lift, glow, pr = 0) => { const m = new T.ShaderMaterial({ uniforms: { map: { value: map }, uGlow: { value: glow }, uFlash: { value: 0 }, uLift: { value: lift }, uProp: { value: pr }, uFace: { value: miene }, uMien: { value: 0 }, uZau: { value: zau }, uFremd: { value: 0 } }, vertexShader: VS, fragmentShader: FS, side: T.DoubleSide }); m.g0 = glow; mats.push(m); return m; };
+  let TX = null; window.Weg2 = { laden() { const D = window.Weg2Daten; return Promise.all([texOf(D.hero.t), texOf(D.stab.t), texOf(D.besen.t)]).then(t => { TX = t; }); }, make() {
+    const D = window.Weg2Daten, [th, ts, tb] = TX;
+    const root = new T.Group(), inner = new T.Group(); root.add(inner); const inks = [], mats = [], res = new T.Vector2(1280, 720); let px = 0; const GEM = { uTint: { value: new T.Color(1, 1, 1) }, uOp: { value: 1 }, uSkin: { value: 0 } }; const zau = new T.Vector3(.42, .95, .05);
+    const miene = merk('miene', gesicht), mat = (map, lift, glow, pr = 0) => { const m = new T.ShaderMaterial({ uniforms: { map: { value: map }, uGlow: { value: glow }, uFlash: { value: 0 }, uLift: { value: lift }, uProp: { value: pr }, uFace: { value: miene }, uMien: { value: 0 }, uZau: { value: zau }, uFremd: { value: 0 }, ...GEM }, vertexShader: VS, fragmentShader: FS, side: T.DoubleSide }); m.g0 = glow; mats.push(m); return m; };
     const ink = map => { const m = new T.ShaderMaterial({ uniforms: { map: { value: map }, uInk: U.uInk, uPx: { value: px }, uRes: { value: res } }, vertexShader: IVS, fragmentShader: IFS, side: T.BackSide }); inks.push(m); return m; };
     /* Skelett */
     const bones = D.bones.map(b => { const o = new T.Bone(); o.name = b[0]; o.position.fromArray(b[2]); o.quaternion.fromArray(b[3]); return o; }); D.bones.forEach((b, i) => b[1] < 0 ? inner.add(bones[i]) : bones[b[1]].add(bones[i]));
@@ -108,7 +110,7 @@ vec4 p=projectionMatrix*modelViewMatrix*vec4(transformed,1.); vec3 n=normalize(n
     const local = (b, o) => o.setFromMatrixPosition(b.matrixWorld).applyMatrix4(inv);
     const BR = { idle: [V(-.62, 1.32, -.30), new T.Euler(.0, -.95, .42)], run: [V(-.75, 1.25, -.25), new T.Euler(0, -1.35, .2)], e: [V(.30, 1.05, 0), new T.Euler(0, -Math.PI / 2, 0)] }, bp = BR.idle[0].clone(), bq = new T.Quaternion().setFromEuler(BR.idle[1]), tq = new T.Quaternion();
     let tauch = -1, frei = 0, qd = null; { const c = D.clips.q; qd = { n: c.n, d: c.d, b: new Float32Array(raw(c.b)) }; } const fp = V(-.78, 1.42, .38), qz = V(0, 0, -1), QS = 1.35; let cur = null, ct = 0, bl = 1, time = 0, rt = 0, rw = 0, lie = 0, flash = 0;
-    const hero = { root, lantern, busy: false, height: 2.4, tauchZeit: 1.75, besen: broom,
+    const hero = { root, lantern, busy: false, mats, body, GEM, get clip() { return cur; }, setT(t) { ct = t; }, zauber(a, b, c) { zau.set(a, b, c); }, height: 2.4, tauchZeit: 1.75, besen: broom,
       faerben(fr) { zau.set(...(fr ? [.66, .22, 1] : [.42, .95, .05])); for (const m of mats) m.uniforms.uFremd.value = fr ? 1 : 0; for (const g of [g1, g2]) { g.material.map = gtex(fr ? 1 : 0); g.material.needsUpdate = true; } },
       /* eigener Fisch in groß für die Ulti, gleiche Oberfläche wie der Besen */
       fisch() { if (hero.gross) return hero.gross; const g = new T.Group(), k = broom.clone(true); k.visible = true; k.position.set(0, 0, 0); k.quaternion.identity(); k.scale.setScalar(1); g.add(k); g.k = k; g.teil = k.children.find(c => c.isGroup); return hero.gross = g; }, clips: Object.keys(CL), holdDeath: false, stats: { tris: D.hero.nt + D.stab.nt + D.besen.nt, bones: NB },
@@ -134,6 +136,6 @@ vec4 p=projectionMatrix*modelViewMatrix*vec4(transformed,1.); vec3 n=normalize(n
         broom.position.copy(bp); broom.quaternion.copy(bq); broom.scale.setScalar(gr); broom.visible = !weg; broom.teil.rotation.x += (ki - broom.teil.rotation.x) * (1 - Math.exp(-dt * 45));
         blinz -= dt; if (blinz < 0) { blinz = 1.8 + Math.random() * 3.2; lidT = .13; } lidT -= dt; const mi = cur === 'death' ? (ct > .5 ? 1 : 4) : cur === 'hit' ? 4 : cur === 'victory' ? 3 : cur === 'e' ? 3 : cur === 'q' ? (ct > .1 && ct < .45 ? 2 : 0) : cur === 'r' ? (ct > .55 && ct < 1.35 ? 2 : 0) : cur === 'w' ? (ct > .14 && ct < .5 ? 3 : 0) : lidT > 0 ? 1 : 0; for (const m of mats) m.uniforms.uMien.value = hero.miene ?? mi;
         const pu = .5 + .5 * Math.sin(time * 2.6), boost = cur === 'w' ? 1.6 * Math.sin(clamp(ct / .6, 0, 1) * Math.PI) : cur === 'r' ? .6 : cur === 'a' ? 1.1 * Math.sin(clamp(ct / .45, 0, 1) * Math.PI) : 0; for (const m of mats) { m.uniforms.uGlow.value = m.g0 * (1 + .25 * pu + boost); m.uniforms.uFlash.value = flash; } g1.scale.setScalar(g1.s0 * (1 + .08 * pu + boost * .5)); g2.scale.setScalar(g2.s0 * (1 + .1 * pu)); } };
-    hero.update(0, {}); return hero;
+    hero.setOutline(0); hero.update(0, {}); return hero;
   } };
 })();

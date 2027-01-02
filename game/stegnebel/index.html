@@ -1,17 +1,21 @@
-<!doctype html><html lang="de"><head><meta charset="utf-8"><title>Stegnebel</title><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="stil.css"></head><body>
-<canvas id="c" aria-label="Kampfarena"></canvas><div id="rot" aria-hidden="true"></div><div id="num" aria-hidden="true"></div>
-<div id="lade"><h1>Stegnebel</h1><p id="ltxt">Die Laternenhexe wird geladen</p></div>
-<div id="oben"><div class="seite" id="s0"><b></b><p><i></i><i></i><i></i></p></div><strong id="zeit"></strong><div class="seite fremd" id="s1"><b></b><p><i></i><i></i><i></i></p></div></div>
-<div id="ecke"><span id="ping"></span><button id="b-nah" aria-pressed="false">Nah ansehen</button><button id="b-menu">Menü</button></div>
-<div id="meld" role="status"></div><div id="weg" hidden role="status">Verbindung unterbrochen, das Spiel wartet kurz …</div>
-<aside id="hilfe"><p><kbd>Rechtsklick</kbd> laufen, auf Gegner angreifen</p><p><kbd>A</kbd> Angriffslauf <kbd>S</kbd> Stopp <kbd>C</kbd> Reichweite</p><p><kbd>Q</kbd><kbd>W</kbd><kbd>E</kbd><kbd>R</kbd> zaubern <kbd>D</kbd><kbd>F</kbd> Beschwörerzauber</p><p><kbd>V</kbd> nah ansehen</p><p><kbd>Mausrad</kbd> Zoom</p></aside>
-<div id="hin" role="status"></div><div id="pfeil" hidden aria-hidden="true"><svg viewBox="0 0 36 36"><path d="M8 4l22 14L8 32l6-14z" fill="#cf8bff" stroke="#1d1228" stroke-width="2"/></svg></div><footer><div id="ab"></div></footer>
-<section class="tafel" id="t-start" hidden><h1>Stegnebel</h1><p class="sub">1 gegen 1 mit der Laternenhexe. Wer zuerst drei Runden gewinnt, siegt.</p>
-<h2>Gegen einen Freund</h2><button id="b-neu" class="stark">Raum erstellen</button><form id="f-join"><input id="code" maxlength="5" autocomplete="off" spellcheck="false" placeholder="Code" aria-label="Raum-Code"><button>Beitreten</button></form><p id="hinw" role="status"></p>
-<h2>Gegen den Computer</h2><div class="zwei"><button id="b-b0">Leicht</button><button id="b-b1">Schwer</button></div>
-<h2>Allein</h2><button id="b-ub">Üben mit Strohpuppen</button><button id="b-back" class="leise">Zurück zu Nebelsteg</button></section>
-<section id="zauber" aria-label="Beschwörerzauber"><h2>Beschwörerzauber</h2><div id="z-l"></div><p id="z-d"></p></section>
-<section class="tafel mitte" id="t-warte" hidden><h2>Dein Raum-Code</h2><strong id="w-c"></strong><p id="w-h"></p><button id="b-kop" class="stark">Code kopieren</button><button id="b-wz" class="leise">Abbrechen</button></section>
-<section class="tafel mitte" id="t-pause" hidden><h2>Menü</h2><p>Im 1 gegen 1 läuft der Kampf weiter.</p><button id="b-weiter" class="stark">Weiterspielen</button><button id="b-auf">Beenden und zum Startmenü</button></section>
-<section class="tafel mitte" id="t-ende" hidden><h1 id="e-t"></h1><p id="e-s"></p><p id="e-w" role="status"></p><button id="b-rev" class="stark">Revanche</button><button id="b-em">Zum Startmenü</button></section>
-<script src="../lib/three.min.js"></script><script src="../lib/peerjs.min.js"></script><script src="../sound.js"></script><script src="../net.js"></script><script src="weg2/daten.js"></script><script src="weg2/hero.js"></script><script src="welt.js"></script><script src="effekte.js"></script><script src="kampf.js"></script><script src="spiel.js"></script></body></html>
+<!doctype html><html lang="de"><head><meta charset="utf-8"><title>Stegnebel</title><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="stil.css"></head><body data-art="laden">
+<canvas id="c" aria-label="Arena"></canvas><div id="rot" aria-hidden="true"></div><div id="num" aria-hidden="true"></div>
+<div id="lade"><h1>Stegnebel</h1><div id="lb"><i></i></div><p id="ltxt">Die Magier werden geladen</p></div>
+<div id="kopf"><span id="k-r"></span><strong id="k-t"></strong><span id="k-a"></span></div>
+<ol id="liste" aria-label="Punktestand"></ol><div id="ecke"><span id="ping"></span><button id="b-menu">Menü</button></div><div id="kills" aria-live="polite"></div>
+<div id="meld" role="status"><b></b><span></span></div><div id="abriss" hidden role="status">Verbindung unterbrochen, einen Moment …</div>
+<section id="laden" aria-label="Zauberladen"><header><h2>Zauberladen</h2><p><b id="gold"></b> Gold</p></header><div id="regal"></div><div id="det"><div id="d-t"></div><div id="d-b"><button id="b-kauf" class="stark"></button><button id="b-verk"></button></div></div><footer><p id="l-t"></p><button id="b-ok" class="stark">Bereit</button></footer></section>
+<div id="leiste"></div>
+<section class="tafel" id="t-start" hidden><h1>Stegnebel</h1><p class="sub">Arenakampf der Magier. Stoß die anderen in die Lava und bleib als Letzter stehen.</p>
+<label>Name<input id="name" maxlength="14" autocomplete="off" spellcheck="false"></label><fieldset><legend>Dein Magier</legend><div id="mag"></div></fieldset>
+<button id="b-solo" class="stark">Gegen den Computer</button><button id="b-host">Raum für Freunde öffnen</button><form id="f-join"><input id="code" maxlength="5" autocomplete="off" spellcheck="false" placeholder="Raum-Code" aria-label="Raum-Code"><button>Beitreten</button></form><p id="hinw" role="status"></p><button id="b-back" class="leise">Zurück zu Nebelsteg</button></section>
+<section class="tafel" id="t-raum" hidden><h2 id="r-h"></h2><div id="r-code" hidden><strong id="r-c"></strong><button id="b-kop">Kopieren</button></div><p id="r-t" class="sub"></p><ol id="r-l"></ol>
+<div id="r-e"><div class="wahl"><span>Modus</span><div id="w-m"><button data-v="0">Jeder gegen jeden</button><button data-v="1">Zwei Teams</button></div></div><div class="wahl"><span>Magier</span><div id="w-n"></div></div><div class="wahl"><span>Computer</span><div id="w-s"><button data-v="0">Leicht</button><button data-v="1">Mittel</button><button data-v="2">Schwer</button></div></div><button id="b-los" class="stark">Kampf starten</button></div><button id="b-rz" class="leise">Zurück</button></section>
+<section class="tafel mitte" id="t-pause" hidden><h2>Menü</h2><p>Der Kampf läuft weiter.</p><button id="b-weiter" class="stark">Weiterspielen</button><button id="b-auf">Spiel verlassen</button></section>
+<section class="tafel mitte" id="t-ende" hidden><h1 id="e-t"></h1><ol id="e-l"></ol><p id="e-w"></p><button id="b-noch" class="stark">Noch einmal</button><button id="b-em">Zum Startmenü</button></section>
+<script>
+window.MESHY_ANIM = true;
+(() => { const M = ['ignara', 'nyra', 'fynn', 'morr', 'pip', 'nox', 'rasko', 'zita'], w = n => n === 'nox' ? 'nox_w' : 'w_' + n, A = n => '../fig/' + n + '.js';
+  const L = ['../lib/three.min.js', '../lib/peerjs.min.js', '../figure.js'].concat(...M.map(n => [A(w(n) + '_tex'), A(w(n)), A(n + '_lo'), A(n + '_anim')]), ['@', '../sim.js', '../models.js', '../anim.js', '../post.js', '../sound.js', '../net.js', 'regeln.js', 'symbole.js', 'bild.js', 'spiel.js']); let i = 0;
+  const weiter = () => { document.querySelector('#lb i').style.width = i / L.length * 100 + '%'; const s = L[i++]; if (!s) return; if (s === '@') { for (const n of M) Fig.data[n] = Fig.data[n + '_lo']; return weiter(); } const e = document.createElement('script'); e.src = s; e.onload = weiter; e.onerror = () => { document.getElementById('ltxt').textContent = 'Eine Datei fehlt: ' + s; }; document.body.append(e); }; weiter(); })();
+</script></body></html>

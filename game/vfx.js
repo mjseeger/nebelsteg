@@ -3,7 +3,7 @@
 (() => {
   const V = View.prototype;
   // Geschosse: [Farbe, Größe]. Nummern wie in sim.js
-  const SHOT = { 6: ['#ffb05a', 1], 7: ['#7fe8ff', 1], 8: ['#63e6d2', 1.5], 9: ['#ff7a24', 1.3], 10: ['#ff9a30', 1], 11: ['#b26bff', 1.25], 12: ['#ffd23e', 1], 15: ['#9ff0ff', 1.6], 16: ['#5fffe0', 1.3], 17: ['#4fc4ff', 2], 18: ['#d8b8ff', .75], 19: ['#ff6a9a', .55] };
+  const SHOT = { 6: ['#ffb05a', 1], 7: ['#7fe8ff', 1], 8: ['#63e6d2', 1.5], 9: ['#ff7a24', 1.3], 10: ['#ff9a30', 1], 11: ['#b26bff', 1.25], 12: ['#ffd23e', 1], 15: ['#9ff0ff', 1.6], 16: ['#5fffe0', 1.3], 17: ['#4fc4ff', 2], 18: ['#d8b8ff', .75], 19: ['#ff6a9a', .55], 20: ['#b6f23c', .8] };
   // Silhouette je Champion: [Breite, Höhe], Reihenfolge wie Sim.CH
   const BODY = [[1.14, 1.02], [.92, 1.03], [.97, 1], [.9, 1.02], [.98, .9], [1.14, .97], [.92, 1.07], [.93, .98], [1.16, .95], [.95, 1.06], [.93, .93], [1.02, 1.08], [1.08, .9], [1.15, 1.08], [1, 1]];
   const sprite = (v, col, s, o) => { const q = new THREE.Sprite(new THREE.SpriteMaterial({ map: v.gtx, color: col, blending: 2, depthWrite: false, transparent: true, opacity: o, fog: false })); q.scale.setScalar(s); q.renderOrder = 5; return q; };
@@ -60,7 +60,7 @@
     });
     /* Flächen mit Verzögerung: helle Kante läuft von der Mitte nach außen, beim Einschlag blitzt der Rand */
     const seen = new Set();
-    for (const z of S.z) { const k = z[1] >> 1; if (![1, 2, 3, 4, 5, 13, 15, 16].includes(k) || z[6] - z[5] < 2) continue; const f = Sim.clamp((S.t - z[5]) / (z[6] - z[5]), 0, 1), r = z[4] / 100, x = z[2] / 100, y = z[3] / 100, col = (z[1] & 1) === this.mt ? '#bfe8ff' : '#ffb09a';
+    for (const z of S.z) { const k = z[1] >> 1; if (![1, 2, 3, 4, 5, 13, 15, 16, 20].includes(k) || z[6] - z[5] < 2) continue; const f = Sim.clamp((S.t - z[5]) / (z[6] - z[5]), 0, 1), r = z[4] / 100, x = z[2] / 100, y = z[3] / 100, col = (z[1] & 1) === this.mt ? '#bfe8ff' : '#ffb09a';
       let e = this.fills.get(z[0]); if (!e) { e = { m: this.flat(this.ringG, col, 1), done: f >= 1 }; e.m.position.y = .085; this.dyn.add(e.m); this.fills.set(z[0], e); }
       seen.add(z[0]); e.m.visible = f < 1; e.m.position.set(x, .085, y); e.m.scale.setScalar(r * Math.max(.05, f));
       if (f >= 1 && !e.done) { e.done = 1; this.ring(x, y, r, col, .3, { from: .92, a: 1 }); } }

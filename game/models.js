@@ -26,7 +26,7 @@ const glowMat = new THREE.MeshBasicMaterial({ vertexColors: true }); glowMat.col
 const statMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .9 });
 
 /* Champions: Name der modellierten Figur, Randlicht, Groesse */
-const HERO = [['brakk', '#ffd0a0', 1.26], ['fenna', '#d8f6ff', 1.26], ['ignara', '#ffc890', 1.24], ['nox', '#d8c0ff', 1.27], ['pip', '#f4ffc8', 1.36], ['borrik', '#fff0d8', 1.2], ['arik', '#ffe6c0', 1.24], ['fynn', '#ffe0b8', 1.24], ['korro', '#ffd8c0', 1.2], ['nyra', '#efe0ff', 1.24], ['zita', '#ffe4cc', 1.26], ['morr', '#c8fff6', 1.2], ['rasko', '#ffe0b0', 1.28], ['bjarne', '#d8e4ff', 1.2]].map(([n, rim, sc]) => (o = {}) => window.MESHY_ANIM && Fig.makeAnim && ANIM[n] && !o.classic ? Fig.makeAnim(n, { rim, sc, ...o }) : Fig.make(n + (o.lo ? '_lo' : ''), { rim, sc, ...o }));
+const HERO = [['brakk', '#ffd0a0', 1.26], ['fenna', '#d8f6ff', 1.26], ['ignara', '#ffc890', 1.24], ['nox', '#d8c0ff', 1.27], ['pip', '#f4ffc8', 1.36], ['borrik', '#fff0d8', 1.2], ['arik', '#ffe6c0', 1.24], ['fynn', '#ffe0b8', 1.24], ['korro', '#ffd8c0', 1.2], ['nyra', '#efe0ff', 1.24], ['zita', '#ffe4cc', 1.26], ['morr', '#c8fff6', 1.2], ['rasko', '#ffe0b0', 1.28], ['bjarne', '#d8e4ff', 1.2], ['lumi', '#e8ffc0', .98]].map(([n, rim, sc]) => (o = {}) => n === 'lumi' ? Lumi.make({ sc, ...o }) : window.MESHY_ANIM && Fig.makeAnim && ANIM[n] && !o.classic ? Fig.makeAnim(n, { rim, sc, ...o }) : Fig.make(n + (o.lo ? '_lo' : ''), { rim, sc, ...o }));
 
 /* Gelenke für ein Bild setzen. w = wie stark gelaufen wird, o.an = Aktion, o.at = Zeit seit Beginn */
 const _q = new THREE.Quaternion(), _i = new THREE.Quaternion();
@@ -40,6 +40,7 @@ function blendPose(m, dt, fast) {
   const y = j.root.position.y; S.y = S.y === null || !dt ? y : S.y + (y - S.y) * (1 - Math.exp(-dt * (fast ? 40 : 22))); j.root.position.y = S.y;
 }
 function poseHero(m, dt, o, t) {
+  if (m.hexe) return Lumi.pose(m, dt, o);
   if (m.anim) return Fig.poseAnim(m, dt, o, t);
   const j = m.j, k = m.c === 11 ? 6 : m.c === 12 ? 10 : m.c === 13 ? 5 : m.c, sp = o.sp || 0, big = k === 0 || k === 8, stf = k === 2 || k === 9, fr = k === 4; if (!m.leg) m.leg = j.legL.position.y > .15 ? j.legL.position.y : j.root.userData.p.y || .6; const step = Sim.clamp(6.283 * sp / (4 * m.leg * (j.root.parent?.scale.x || 1) * (big ? .48 : fr ? .52 : stf ? .33 : .75)), 0, fr ? 13 : big ? 9.5 : 11.5); m.ph = (m.ph || 0) + dt * step * (sp > .3 ? 1 : 0); m.w = (m.w || 0) + ((sp > .3 ? 1 : 0) - (m.w || 0)) * Math.min(1, dt * 11);
   const w = m.w, id = 1 - w, s = Math.sin(m.ph), c = Math.cos(m.ph), br = Math.sin(t * 2 + k), L = { z: 0, x: 0, e: 0 }, R = { z: 0, x: 0, e: 0 }, amp = big ? .56 : fr ? .55 : stf ? .36 : .88; let tl = .22, ty = 0, lean = -.10 * w, by = 0, hy = Math.sin(t * .6 + k) * .14 * id, hz = -lean * .7, rx = 0, lk = .85;
@@ -112,6 +113,7 @@ function shotGeo(k, team) {
     case 17: a = []; for (let i = 0; i < 9; i++) { const q = (i - 4) * .30, h = .95 - Math.abs(i - 4) * .11; a.push(P('sph', [.42, 9, 7], '#d8fbff', [.35 - Math.abs(i - 4) * .11, h * .35, q], [0, 0, 0], [.8, h * 1.5, .75], '#2f9cc0'), P('sph', [.17, 7, 6], '#ffffff', [.55 - Math.abs(i - 4) * .11, h * .95, q], [0, 0, 0], [1.3, .7, 1])); } break;
     case 18: a = [P('tor', [.2, .07, 6, 14, 3.7], '#fff3c0', [0, 0, 0], [1.57, 1.3, 0]), P('ico', [.1, 1], '#ffffff', [.02, 0, 0])]; break;
     case 19: a = [P('cone', [.07, .78, 5], '#ffe6c4', [.18, 0, 0], hor, 1, '#8a4a34'), P('cone', [.06, .24, 5], '#6b4636', [-.3, 0, 0], [0, 0, 1.5708])]; break;
+    case 20: a = [P('ico', [.17, 1], '#f6ffd8')]; break;
     default: a = [P('sph', [.1, 8, 6], '#ffe08a')];
   }
   return SHOTGEO[id] = merge(a);

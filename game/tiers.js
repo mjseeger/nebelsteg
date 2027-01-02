@@ -1,1 +1,1 @@
-window.TIERS={"games": 936, "date": "31.12.2026", "rows": [["Nyra", 60], ["Rasko", 60], ["Ignara", 58], ["Fenna", 55], ["Zita", 55], ["Pip", 53], ["Arik", 53], ["Korro", 52], ["Borrik", 47], ["Bjarne", 46], ["Nox", 45], ["Fynn", 45], ["Brakk", 44], ["Morr", 44]]};
+window.TIERS={"games": 936, "date": "31.12.2026", "rows": [["Nyra", 60], ["Rasko", 60], ["Ignara", 58], ["Fenna", 55], ["Zita", 55], ["Pip", 53], ["Arik", 53], ["Korro", 52], ["Lumi", 50], ["Borrik", 47], ["Bjarne", 46], ["Nox", 45], ["Fynn", 45], ["Brakk", 44], ["Morr", 44]]};
