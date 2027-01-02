@@ -120,7 +120,7 @@ class View {
         if (Math.random() < dt * 8) this.pt(u.x + (Math.random() - .5) * 1.4, 2 + Math.random(), u.z + (Math.random() - .5) * 1.4, 0, 1.1, 0, .9, .3, ['#ffd75a', '#ff8ad0', '#7fe8ff'][Math.random() * 3 | 0]); } else m.root.rotation.order = 'XYZ';
       if (m.c === 7 && !foe) { if (!m.gh2) { m.gh2 = new THREE.Group(); const q = Marks.mesh('echo', '#7cc8ff', .95), d = this.flat(this.discG, '#5ab8ff', .12), k = new THREE.Mesh(merge([P('oct', [.34], '#cfeaff', [0, 1.1, 0], [0, 0, 0], [1, 1.9, 1], '#3f9dff')]), new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: .55, depthWrite: false })); q.scale.setScalar(1.05); d.scale.setScalar(.8); m.gh2.add(q, d, k); this.dyn.add(m.gh2); } const on = u.lvl >= Sim.ULT_LVL && u.cd[3] <= 0 && !dead && (u.gx || u.gz); m.gh2.visible = !!on; if (on) { m.gh2.position.set(u.gx, 0, u.gz); m.gh2.children[2].rotation.y = T * 2; m.gh2.children[0].rotation.y = -T * .8; if (Math.random() < .3) this.pt(u.gx, .3 + Math.random() * 1.4, u.gz, 0, .8, 0, .7, .4, '#7ac4ff'); } }
       /* Dash: in Laufrichtung strecken, beim Landen kurz stauchen */
-      { const dash = f & 8192 && !(f & 1); if (m.wasDash && !dash) m.land = 0; m.wasDash = dash; m.str = (m.str || 0) + ((dash ? 1 : 0) - (m.str || 0)) * (1 - Math.exp(-dt * 30)); m.land = (m.land ?? 9) + dt; const q = m.land < .22 ? Math.sin(m.land / .22 * Math.PI) * (1 - m.land / .22 * .4) : 0, st = m.str;
+      { const dash = f & 8192 && !(f & 1); if (m.wasDash && !dash) m.land = 0; m.wasDash = dash; m.str = (m.str || 0) + ((dash ? 1 : 0) - (m.str || 0)) * (1 - Math.exp(-dt * 30)); m.land = (m.land ?? 9) + dt; const q = m.land < .1 ? Math.sin(m.land / .1 * Math.PI) * (1 - m.land / .1 * .4) : 0, st = m.str;
         m.root.scale.x *= 1 + st * .22 - q * .12; m.root.scale.y *= 1 - st * .11 - q * .16; m.root.scale.z *= 1 - st * .1 + q * .16; }
       this.vfxBody(m, u, i, dt);
       if (f & 8192 && show) { if (!m.dt_) m.dt_ = this.trailNew(HC[m.c], .75); this.trailAdd(m.dt_, u.x, .85, u.z); } else if (m.dt_) { m.dt_.end = true; m.dt_ = null; }
@@ -229,7 +229,7 @@ class View {
       case 'tshot': sf('tower', .6); break;
       case 'collapse': this.flash(x, z, '#ffd0a0', 90, 5 + r * 1.6); this.scorch(x, z, 5, '#1a0e14','#ffb060'); this.burst(x, 1.5, z, 90, ['#d9c7ba', '#a4938b', '#8d7a76'], { solid: 1, sp: 9, life: 1.5, size: 1.9, g: 1, a: .8, r: 1 }); this.chunks(x, z, 24, 9); this.ring(x, z, 6, '#ffe0b0', .9); this.shake = 1; Snd.play('collapse', 1); break;
       case 'emo': this.emo[a - 1] = { s: ['Hallo!', 'Uff!', 'Haha!', 'Gut gespielt!'][b], t: 0 }; Snd.play('emo', .6); break;
-      case 'kill': if (b > 0) { this.stop = .07; this.shake = Math.max(this.shake, a === this.me + 1 || b === this.me + 1 ? .85 : .6); } this.onNews && this.onNews(e); break;
+      case 'kill': if (b > 0) { this.stop = a === this.me + 1 || b === this.me + 1 ? .07 : .035; this.shake = Math.max(this.shake, a === this.me + 1 || b === this.me + 1 ? .85 : .6); } this.onNews && this.onNews(e); break;
       case 'tower': this.onNews && this.onNews(e); break;
     }
   }
@@ -292,7 +292,7 @@ class View {
   menuFrame(dt, right) {
     this.time += dt; this.stT = (this.stT || 0) + dt; const m = this.show, t = this.time, a = 2.95 + Math.sin(t * .22) * .1, x = -37, z = .4; this.me = this.mt = 0;
     if (m) { m.c = this.shown; this.pose(m, dt, { sp: 0, an: this.stT % 7 > 1 && this.stT % 7 < 1.6 ? 4 : 0, at: this.stT % 7 - 1 }); m.root.rotation.y = -(a - .25) + (this.spin || 0); }
-    const d = 6.4 * (this.stZoom || 1); this.cam.fov = 34; this.cam.position.set(x + Math.cos(a) * d, 1.75, z + Math.sin(a) * d); const rx = Math.sin(a), rz = -Math.cos(a), wide = Math.min(1, this.cam.aspect / 1.6), o = right ? -1.15 * wide : 0; this.cam.lookAt(x + rx * o, 1.55, z + rz * o); this.focus.set(x, 0, z); this.sun.target.position.set(x, 0, z); this.sun.position.set(x - 20, 26, z - 14);
+    const wahl = this.stWahl = (this.stWahl || 0) + ((document.getElementById('select').hidden ? 0 : 1) - (this.stWahl || 0)) * (1 - Math.exp(-dt * 7)), d = (6.4 + 2 * wahl) * (this.stZoom || 1); this.cam.fov = 34; this.cam.position.set(x + Math.cos(a) * d, 1.75, z + Math.sin(a) * d); const rx = Math.sin(a), rz = -Math.cos(a), wide = Math.min(1, this.cam.aspect / 1.6), o = right ? -1.15 * wide : 0; this.cam.lookAt(x + rx * o, 1.55 - 1.2 * wahl, z + rz * o); this.focus.set(x, 0, z); this.sun.target.position.set(x, 0, z); this.sun.position.set(x - 20, 26, z - 14);
     for (const s of this.str) s.userData.orb.rotation.y += dt; this.fxTick(dt); this.cx.clearRect(0, 0, this.w, this.h); this.draw(dt);
   }
   draw(dt) { if (this.stop > 0 && this.mode === 'game') { this.stop -= dt; return; }   // Hitstop: das Bild steht 70 ms, das Spiel läuft weiter

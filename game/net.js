@@ -19,7 +19,7 @@ class Net {
   kick(s) { this.S = this.S.filter(q => q !== s); const c = s.c; setTimeout(() => { try { c.close(); } catch (e) { } }, 400); }
   join(code) {
     this.isHost = false; this.dead = false; this.code = code.toUpperCase(); const p = this.p = this.peer(); this.again(p);
-    p.on('open', () => { this.state('dial'); this.dial(); }); p.on('error', e => { if (this.dead) return; if (e.type === 'peer-unavailable' && this.ever) return; this.state('fail', Net.why(e)); });
+    p.on('open', () => { this.state('dial'); this.dial(); }); p.on('error', e => { if (this.dead) return; if (this.ever && ['peer-unavailable', 'network', 'server-error', 'socket-error', 'socket-closed', 'disconnected'].includes(e.type)) return; this.state('fail', Net.why(e)); });
     this.re = setInterval(() => { if (this.ever && !this.live() && !this.dead && performance.now() - (this.dt || 0) > 4000) this.dial(); }, 1000);
     this.to = setTimeout(() => { if (!this.ever && !this.dead) this.state('fail', 'Es kam keine Verbindung zustande. Prüft den Code. Manche Firmen- oder Uni-Netze blockieren Direktverbindungen, dann hilft ein Handy-Hotspot.'); }, 20000);
   }

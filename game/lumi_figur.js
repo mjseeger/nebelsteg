@@ -38,7 +38,7 @@ void main(){ vec3 c=texture2D(map,vU).rgb; float auge=0.;
   float fr=1.-max(dot(n,v),0.); float rim=smoothstep(.62,.74,fr)*smoothstep(-.1,.5,n.y*.75+n.x*.45); o+=(c*.6+vec3(.035,.04,.028))*rim*(1.-.8*smoothstep(.45,.75,lu));
   float lime=smoothstep(.16,.34,c.g-c.b)*smoothstep(.0,.10,c.g-c.r*mix(.93,.80,uProp))*smoothstep(mix(.22,.42,uProp),mix(.42,.56,uProp),c.g); vec3 g=uZau*(.45+.75*smoothstep(.1,.75,lu)); o=mix(o,mix(c,g,mix(.82,1.,uFremd))*(.88+min(uGlow,2.)*.22),lime);
   { vec4 diffuseColor=vec4(o,1.); ${SKIN_GLSL} o=mix(diffuseColor.rgb,o,lime); }
-  o*=uTint*1.04; o=mix(o,vec3(1.),uFlash); gl_FragColor=vec4(o,uOp);
+  o*=uTint*1.14; o=mix(o,vec3(1.),uFlash); gl_FragColor=vec4(o,uOp);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
 }`;

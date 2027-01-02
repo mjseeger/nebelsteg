@@ -7,21 +7,21 @@ const Regeln = (() => {
   /* p: Preis je Stufe, cd: Abklingzeit je Stufe, w: Werte je Stufe, ct: Ausholen, r: Reichweite (0 = auf sich), fl: Radius der Anzeige */
   const Z = [
     { n: 'Glutball', k: 0, p: [3, 3, 4, 5], cd: [3.2, 3, 2.8, 2.6], d: [10, 12, 14, 17], st: 1, v: 15, r: 15, pr: .42, ct: .16, c: '#ff7a24', t: 'Fliegt geradeaus und stößt den ersten Gegner zurück.' },
-    { n: 'Blitzlanze', k: 0, p: [6, 4, 5, 6], cd: [8, 7.5, 7, 6.5], d: [11, 13, 15, 18], st: 1.15, r: 10, ct: .12, c: '#8fd8ff', t: 'Trifft sofort den ersten Gegner in der Linie.' },
+    { n: 'Blitzlanze', k: 0, p: [6, 4, 5, 6], cd: [8.5, 8, 7.5, 7], d: [9, 11, 13, 15], st: 1, r: 9.5, ct: .12, c: '#8fd8ff', t: 'Trifft sofort den ersten Gegner in der Linie.' },
     { n: 'Spürlicht', k: 0, p: [6, 4, 5, 6], cd: [11, 10.5, 10, 9], d: [9, 11, 13, 15], st: 1.05, v: 8.2, r: 40, pr: .4, ct: .18, c: '#ffe45c', t: 'Verfolgt den nächsten Gegner 4,5 Sekunden lang.' },
     { n: 'Funkenpfeil', k: 0, p: [4, 3, 4, 5], cd: [4.5, 4.2, 3.9, 3.6], d: [4, 5, 6, 7], st: .55, v: 21, r: 13, pr: .3, ct: .07, c: '#ff8ae0', t: 'Klein und schnell. Triffst du, ist er sofort wieder bereit.' },
     { n: 'Frostsplitter', k: 0, p: [5, 3, 4, 5], cd: [8, 7.5, 7, 6.5], d: [7, 8, 10, 12], st: .6, v: 17, r: 14, pr: .4, ct: .14, c: '#7fe8ff', dau: [1.6, 1.9, 2.2, 2.5], t: 'Macht den Gegner halb so schnell.' },
-    { n: 'Sternenfall', k: 1, p: [7, 4, 5, 6], cd: [13, 12.5, 12, 11], d: [16, 19, 22, 26], st: 1.35, r: 12, fl: [2.4, 2.5, 2.7, 2.9], ct: .2, war: 1.05, c: '#ffae3a', t: 'Ein Stern stürzt nach einer Sekunde auf das Ziel und schleudert alle weg.' },
+    { n: 'Sternenfall', k: 1, p: [7, 4, 5, 6], cd: [12, 11.5, 11, 10], d: [18, 21, 25, 29], st: 1.4, r: 12, fl: [2.4, 2.5, 2.7, 2.9], ct: .2, war: 1.05, c: '#ffae3a', t: 'Ein Stern stürzt nach einer Sekunde auf das Ziel und schleudert alle weg.' },
     { n: 'Giftwolke', k: 1, p: [5, 3, 4, 5], cd: [13, 12.5, 12, 11], d: [5, 6, 7, 8.5], r: 11, fl: [2.6, 2.8, 3, 3.2], ct: .15, dau: [4, 4, 4.5, 5], c: '#8fe04a', t: 'Gegner in der Wolke nehmen jede Sekunde Schaden.' },
     { n: 'Zeitfeld', k: 1, p: [5, 3, 4, 5], cd: [15, 14, 13, 12], r: 11, fl: [2.9, 3.1, 3.4, 3.7], ct: .12, dau: [3.5, 4, 4.5, 5], c: '#b79bff', t: 'Gegner und ihre Geschosse werden im Feld sehr langsam.' },
-    { n: 'Spiegelschild', k: 2, p: [6, 4, 5, 6], cd: [14, 13, 12, 11], r: 0, ct: 0, dau: [1.2, 1.4, 1.6, 1.9], c: '#bfe9ff', t: 'Wirft Geschosse auf den Absender zurück.' },
-    { n: 'Gegenstoß', k: 2, p: [5, 3, 4, 5], cd: [11, 10.5, 10, 9], d: [4, 5, 6, 7], st: 1.9, r: 0, fl: [3, 3.2, 3.4, 3.7], ct: 0, c: '#ffffff', t: 'Druckwelle: stößt Gegner weg und lenkt Geschosse nach außen.' },
+    { n: 'Spiegelschild', k: 2, p: [6, 4, 5, 6], cd: [15, 14, 13, 12], r: 0, ct: 0, dau: [1.1, 1.3, 1.5, 1.8], c: '#bfe9ff', t: 'Wirft Geschosse auf den Absender zurück.' },
+    { n: 'Gegenstoß', k: 2, p: [5, 3, 4, 5], cd: [12, 11.5, 11, 10], d: [3, 4, 5, 6], st: 1.6, r: 0, fl: [2.8, 3, 3.2, 3.5], ct: 0, c: '#ffffff', t: 'Druckwelle: stößt Gegner weg und lenkt Geschosse nach außen.' },
     { n: 'Steinhaut', k: 2, p: [4, 3, 4, 5], cd: [16, 15, 14, 13], r: 0, ct: 0, dau: [2.5, 3, 3.5, 4], c: '#d0b48a', t: 'Du nimmst halben Schaden und wirst kaum weggestoßen.' },
     { n: 'Felssäule', k: 2, p: [4, 2, 3, 4], cd: [12, 11, 10, 9], r: 9, ct: .05, dau: [5, 6, 7, 8], fl: [1, 1, 1, 1], c: '#b8a890', t: 'Eine Säule wächst aus dem Boden, hält Geschosse auf und versperrt den Weg.' },
     { n: 'Blinzeln', k: 3, p: [7, 4, 5, 6], cd: [14, 13, 12, 10.5], r: [5.5, 6.2, 7, 8], ct: 0, c: '#c9a0ff', t: 'Springt sofort zum Mauszeiger.' },
     { n: 'Ansturm', k: 3, p: [6, 4, 5, 6], cd: [11, 10, 9.2, 8.5], d: [8, 10, 12, 14], st: 1.4, r: [6.5, 7, 7.5, 8], ct: .05, c: '#ffb45a', t: 'Du schießt nach vorn und rammst den ersten Gegner weg.' },
     { n: 'Windlauf', k: 3, p: [4, 3, 3, 4], cd: [14, 13, 12, 11], r: 0, ct: 0, dau: [2.5, 3, 3.5, 4], c: '#aef5e0', t: 'Viel schneller, und Geschosse gehen in der ersten halben Sekunde durch dich durch.' },
-    { n: 'Greifhaken', k: 4, p: [5, 3, 4, 5], cd: [12, 11.5, 11, 10], d: [4, 5, 6, 7], v: 19, r: 11, pr: .45, ct: .16, c: '#d8c48a', t: 'Zieht den ersten Gegner zu dir heran.' },
+    { n: 'Greifhaken', k: 4, p: [5, 3, 4, 5], cd: [12, 11.5, 11, 10], d: [7, 9, 11, 13], v: 21, r: 12, pr: .5, ct: .16, c: '#d8c48a', t: 'Zieht den ersten Gegner zu dir heran.' },
     { n: 'Platztausch', k: 4, p: [5, 3, 3, 4], cd: [14, 13, 12, 11], v: 17, r: 12, pr: .5, ct: .1, c: '#ff6ad0', t: 'Trifft die Kugel, tauscht du den Platz mit dem Gegner.' },
     { n: 'Schwarzer Sog', k: 4, p: [7, 4, 5, 6], cd: [17, 16, 15, 14], d: [3, 4, 5, 6], v: 3.4, r: 16, pr: .6, fl: [3.6, 3.9, 4.2, 4.6], ct: .2, dau: [3.2, 3.5, 3.8, 4.2], c: '#8a5cff', t: 'Eine langsame Kugel zieht alle Gegner in der Nähe an.' },
     { n: 'Ausbruch', k: -1, p: [0, 0, 0, 0], cd: [6, 6, 6, 6], d: [10, 10, 10, 10], st: 1.45, r: 0, fl: [2.5, 2.5, 2.5, 2.5], ct: .55, c: '#ff5a2a', t: 'Du glühst kurz auf und explodierst. Jeder hat ihn von Anfang an.' }
@@ -138,7 +138,7 @@ const Regeln = (() => {
       /* Angreifen */
       const fe = [1.5, .7, .3][st], ziel = v => { const t = v ? d / v : .3, gx = q.g ? q.g.x - q.x : 0, gz = q.g ? q.g.z - q.z : 0, gl = hyp(gx, gz) || 1, k = st ? .8 : .3; return [q.x + q.vx * t * .6 + gx / gl * q.v * t * k + (Math.random() - .5) * fe, q.z + q.vz * t * .6 + gz / gl * q.v * t * k + (Math.random() - .5) * fe]; };
       if (Math.random() < [.45, .8, .95][st]) {
-        if (d < 2.3 && wirf(AUS, 0, 0)) return; if (d < 2.6 && wirf(9, 0, 0)) return; if (p.hp < 45 && d < 7 && wirf(10, 0, 0)) return;
+        if (d < 2.3 && wirf(AUS, 0, 0)) return; if (d < 2.6 && wirf(9, 0, 0)) return; if (p.hp < 45 && d < 7 && wirf(10, 0, 0)) return; if (p.hp < 50 && d > 4 && d < 9 && Math.random() < .3 && wirf(11, p.x + dx / d * 1.9, p.z + dz / d * 1.9)) return;
         if (d < 9 && wirf(1, ...ziel(0))) return; if (d < 11 && wirf(0, ...ziel(15))) return; if (d < 11 && wirf(4, ...ziel(17))) return; if (d < 11 && wirf(3, ...ziel(21))) return; if (d < 12 && wirf(2, q.x, q.z)) return; if (d < 9 && (q.lahm > 0 || q.feld || Math.random() < .25) && wirf(5, ...ziel(7))) return; if (d < 9 && wirf(7, q.x, q.z)) return; if (d < 9 && wirf(6, q.x, q.z)) return; if (d < 9 && d > 3 && wirf(15, ...ziel(19))) return; if (d < 9 && wirf(17, ...ziel(6))) return; if (hyp(q.x, q.z) < m - 2 && m > R * .6 && d < 9 && wirf(16, ...ziel(17))) return; if (d < 5.5 && hyp(q.x, q.z) > m && wirf(13, q.x, q.z)) return; }
       if (Math.random() < .12) this.dr *= -1; const wu = d < 4.5 ? -1.5 : d > 7.5 ? 1.8 : 0; let zx = p.x + dx / d * wu - dz / d * this.dr * 1.8, zz = p.z + dz / d * wu + dx / d * this.dr * 1.8; const zm = hyp(zx, zz), gr = Math.max(.5, R * .62); if (zm > gr) { zx *= gr / zm; zz *= gr / zm; } geh(zx, zz);
     }

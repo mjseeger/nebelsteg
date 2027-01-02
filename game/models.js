@@ -26,7 +26,7 @@ const glowMat = new THREE.MeshBasicMaterial({ vertexColors: true }); glowMat.col
 const statMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .9 });
 
 /* Champions: Name der modellierten Figur, Randlicht, Groesse */
-const HERO = [['brakk', '#ffd0a0', 1.26], ['fenna', '#d8f6ff', 1.26], ['ignara', '#ffc890', 1.24], ['nox', '#d8c0ff', 1.27], ['pip', '#f4ffc8', 1.36], ['borrik', '#fff0d8', 1.2], ['arik', '#ffe6c0', 1.24], ['fynn', '#ffe0b8', 1.24], ['korro', '#ffd8c0', 1.2], ['nyra', '#efe0ff', 1.24], ['zita', '#ffe4cc', 1.26], ['morr', '#c8fff6', 1.2], ['rasko', '#ffe0b0', 1.28], ['bjarne', '#d8e4ff', 1.2], ['lumi', '#e8ffc0', .98]].map(([n, rim, sc]) => (o = {}) => n === 'lumi' ? Lumi.make({ sc, ...o }) : window.MESHY_ANIM && Fig.makeAnim && ANIM[n] && !o.classic ? Fig.makeAnim(n, { rim, sc, ...o }) : Fig.make(n + (o.lo ? '_lo' : ''), { rim, sc, ...o }));
+const HERO = [['brakk', '#ffd0a0', 1.26], ['fenna', '#d8f6ff', 1.26], ['ignara', '#ffc890', 1.24], ['nox', '#d8c0ff', 1.27], ['pip', '#f4ffc8', 1.36], ['borrik', '#fff0d8', 1.2], ['arik', '#ffe6c0', 1.24], ['fynn', '#ffe0b8', 1.24], ['korro', '#ffd8c0', 1.2], ['nyra', '#efe0ff', 1.24], ['zita', '#ffe4cc', 1.26], ['morr', '#c8fff6', 1.2], ['rasko', '#ffe0b0', 1.28], ['bjarne', '#d8e4ff', 1.2], ['lumi', '#e8ffc0', 1.06]].map(([n, rim, sc]) => (o = {}) => n === 'lumi' ? Lumi.make({ sc, ...o }) : window.MESHY_ANIM && Fig.makeAnim && ANIM[n] && !o.classic ? Fig.makeAnim(n, { rim, sc, ...o }) : Fig.make(n + (o.lo ? '_lo' : ''), { rim, sc, ...o }));
 
 /* Gelenke für ein Bild setzen. w = wie stark gelaufen wird, o.an = Aktion, o.at = Zeit seit Beginn */
 const _q = new THREE.Quaternion(), _i = new THREE.Quaternion();
