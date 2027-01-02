@@ -23,3 +23,5 @@ input{font:700 18px 'Alegreya Sans',sans-serif;color:#fff4de;background:#1a1015;
 #regal button.tipp::after{content:'Tipp';position:absolute;left:0;top:0;font:800 13px/17px 'Alegreya Sans';background:#ffd27a;color:#3a1c0c;padding:0 5px;border-radius:0 0 7px 0}
 @keyframes nein{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}.pl.nein{animation:nein .16s 2;border-color:#ff7a5a}#t-pause{width:min(460px,92vw)}
 #meld b{max-width:min(660px,calc(100vw - 500px));margin:0 auto;text-wrap:balance;font-size:clamp(30px,3.4vw,54px)}[data-ph=ende] #meld{top:9%}[data-ph=ende] #jag,[data-ph=ende] #kills{opacity:0}
+#karte{display:none;position:fixed;right:16px;bottom:16px;width:clamp(130px,21vh,210px);height:clamp(130px,21vh,210px);border-radius:50%;box-shadow:0 0 0 3px #1e1218e0,0 4px 18px #000a;pointer-events:none}[data-art=spiel] #karte{display:block}
+#w-k{flex-wrap:wrap}#w-k button{flex:1 1 30%;display:flex;align-items:center;justify-content:center;gap:7px;font-size:15px;padding:6px 8px;white-space:nowrap}#w-k button:first-child{flex-basis:100%}#w-k i{width:11px;height:11px;border-radius:50%;flex:none}#k-i{color:#d8bfae;min-height:1.3em;font-size:15px}
